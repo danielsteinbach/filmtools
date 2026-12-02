@@ -1417,6 +1417,8 @@ function initSetup(){
   document.getElementById('s-gage').value=state.meta.pauschalgage||'';
   document.getElementById('s-faktor').value=state.meta.faktor||1.5;
   document.getElementById('s-diaet').value=state.meta.diaet||15.40;
+  var bpaInit=document.getElementById('s-bezpause-auto');if(bpaInit)bpaInit.checked=!!state.meta.bezPauseAuto;
+  var dkInit=document.getElementById('s-deckung');if(dkInit)dkInit.checked=!!state.meta.deckung;
   var rb=document.querySelector('input[name="kv-basis"][value="'+(state.meta.kvBasis||'vereinbart')+'"]');
   if(rb)rb.checked=true;
 
