@@ -210,11 +210,7 @@ table.st td.datum-cell{white-space:nowrap;width:76px;font-size:.76rem}
     </div>
     <div class="fld">
       <div class="toggle-box">
-        <p style="font-size:.76rem;margin-bottom:6px"><strong>Zuschlagsbasis §10/§11</strong> — KV 2026 enthält einen Widerspruch zwischen §10 Abs. 1 und §10 Abs. 6. Bitte Lesart wählen:</p>
-        <div class="radio-row">
-          <label><input type="radio" name="kv-basis" value="vereinbart" checked>Vereinbarte Gage ÷ 40 (§9 Abs. 5)</label>
-          <label><input type="radio" name="kv-basis" value="mindest">Mindestgagentarif × 4,33 ÷ 173 (§10 Abs. 6)</label>
-        </div>
+        <p style="font-size:.76rem;margin-bottom:0"><strong>Zuschlagsbasis §10/§11</strong> — Die Zuschläge werden vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6). Eine Deckungsprüfung bei Überzahlung (gemeinsame Erklärung der KV-Partner zu §10/§11) ist noch nicht berücksichtigt: Bei überzahlten Gagen können die ausgewiesenen Zuschläge ganz oder teilweise entfallen.</p>
       </div>
     </div>
   </div>
@@ -623,7 +619,7 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
 
   var nM=Math.max(0,bb-vv-pm0),nH=nM/60;
   var std,tg;
-  if(basis==='mindest'&&pi>=0){std=GR.mindestStundenlohn(pi,yi);tg=GR.mindestTagesgage(pi,yi);}
+  if(pi>=0){std=GR.mindestStundenlohn(pi,yi);tg=GR.mindestTagesgage(pi,yi);}
   else{std=GR.stundenlohnVon(pg);tg=GR.tagesgageVon(pg);}
   var vstd=GR.stundenlohnVon(pg);
   var thr=(wmod===6)?10:(typ0==='samstag'?10:12);
@@ -812,7 +808,7 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
 var KEY='gr-stunden-v1';
 var state={
   meta:{personName:'',svnr:'',projektname:'',startDatum:'',endDatum:'',berufIndex:-1,jahrIndex:2,
-        pauschalgage:0,wochenmodell:5,kvBasis:'vereinbart',faktor:1.5,diaet:15.40,bezPauseAuto:true,berufCustom:''},
+        pauschalgage:0,wochenmodell:5,kvBasis:'mindest',faktor:1.5,diaet:15.40,bezPauseAuto:true,berufCustom:''},
   wochen:{},
   tage:{}
 };
@@ -934,7 +930,7 @@ function renderAll(){
   ph.style.display='none';
   var wks=weeksFor(s,e);
   var pg=+state.meta.pauschalgage,wmod=+state.meta.wochenmodell||5;
-  var faktor=+state.meta.faktor||1.5,basis=state.meta.kvBasis||'vereinbart';
+  var faktor=+state.meta.faktor||1.5,basis='mindest';
   var pi=+state.meta.berufIndex,yi=+state.meta.jahrIndex||2;
   var diaet=+state.meta.diaet||15.40;
 
@@ -1434,8 +1430,7 @@ function initSetup(){
     if(bcEl)state.meta.berufCustom=bcEl.value;
     var bpa=document.getElementById('s-bezpause-auto');
     if(bpa)state.meta.bezPauseAuto=bpa.checked;
-    var rb2=document.querySelector('input[name="kv-basis"]:checked');
-    state.meta.kvBasis=rb2?rb2.value:'vereinbart';
+    state.meta.kvBasis='mindest';
     save();renderAll();
   }
   ['s-person-name','s-svnr','s-name','s-start','s-end','s-gage','s-faktor','s-diaet','s-beruf-custom'].forEach(function(id){
@@ -1479,7 +1474,7 @@ function exportEingabenXLSX(){
     rows.push(['Berufsgruppe:',m.berufIndex>=0?GR.berufLabel(m.berufIndex,m.berufCustom):'']);
     rows.push(['Gagentabelle:',GR.YEARS[m.jahrIndex]||'']);
     rows.push(['Wochenpauschalgage (€):',m.pauschalgage||'']);
-    rows.push(['KV-Basis:',m.kvBasis==='mindest'?'KV-Mindestgage':'Vereinbarte Gage']);
+    rows.push(['KV-Basis:','KV-Mindestgage']);
     var wmVals3=Object.values(state.wochen).map(function(w){return w.wmod;}).filter(Boolean);
     var wmLabel3=wmVals3.length&&wmVals3.every(function(v){return v===wmVals3[0]})?wmVals3[0]+'-Tage (einheitlich)':'wechselnd – siehe Kalenderwochen';
     rows.push(['Wochenmodell:',wmLabel3]);
@@ -1539,7 +1534,7 @@ function importFromXLSX(file){
         var ji=GR.YEARS.findIndex(function(y){return y===cell(8,1);});
         if(ji>=0)state.meta.jahrIndex=ji;
         var gage=parseFloat(cell(9,1));if(!isNaN(gage))state.meta.pauschalgage=gage;
-        state.meta.kvBasis=cell(10,1).includes('Mindest')?'mindest':'vereinbart';
+        state.meta.kvBasis='mindest';
         // state.meta.wochenmodell als Fallback
         var bpCell=cell(12,1);state.meta.bezPauseAuto=bpCell.toLowerCase().includes('ja');
         var fak=parseFloat(cell(13,1));if(!isNaN(fak))state.meta.faktor=fak;
@@ -1581,7 +1576,7 @@ function exportErgebnisseXLSX(){
   loadXLSX(function(){
     var wb=XLSX.utils.book_new();
     var m=state.meta,pg=+m.pauschalgage,wmod=+m.wochenmodell||5;
-    var faktor=+m.faktor||1.5,basis=m.kvBasis||'vereinbart';
+    var faktor=+m.faktor||1.5,basis='mindest';
     var pi=+m.berufIndex,yi=+m.jahrIndex||2,diaet=+m.diaet||15.40;
     var fe2=function(v){return v!=null?GR.r2(v):0;};
     var rows=[];
@@ -1657,7 +1652,7 @@ function exportErgebnisseXLSX(){
 
 function exportErgebnissePDF(){
   var m=state.meta,pg=+m.pauschalgage,wmod=+m.wochenmodell||5;
-  var faktor=+m.faktor||1.5,basis=m.kvBasis||'vereinbart';
+  var faktor=+m.faktor||1.5,basis='mindest';
   var pi=+m.berufIndex,yi=+m.jahrIndex||2,diaet=+m.diaet||15.40;
   var fe3=function(v){return v!=null?new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'}).format(GR.r2(v)):'';};
   var DAYS4=['So','Mo','Di','Mi','Do','Fr','Sa'];
