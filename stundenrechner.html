@@ -337,7 +337,7 @@ table.st td.datum-cell{white-space:nowrap;width:76px;font-size:.76rem}
 
     <div style="background:var(--infobg);border:1px solid var(--infobord);border-radius:5px;padding:12px 14px;font-size:.8rem;line-height:1.6">
       <strong style="display:block;margin-bottom:4px">Deckungsprüfung bei Überzahlung</strong>
-      Der KV-Text selbst enthält dazu keine Regel. Grundlage ist die gemeinsame Erklärung der KV-Partner zu §10 und §11 (veröffentlicht auf wko.at, Titel „2024“; nach Auskunft der Gewerkschaftsjuristen weiterhin anzuwenden, schriftliche Bestätigung ausständig). Daraus stammen die erfassten Zuschläge (§10 Abs. 1 und 2, §11 Abs. 2 und 4) und die Pflicht, die Deckungsprüfung auf Verlangen vorzulegen. Die Annahmen „nur ungedeckter Rest“ und „Prüfzeitraum Woche“ sind Festlegungen dieses Rechners.
+      Ist im Dienstvertrag vereinbart, dass Zuschläge durch eine Überzahlung der Mindestgage abgegolten sind, besteht auf diese Zuschläge kein Anspruch, soweit die Überzahlung sie deckt. Erfasst sind §10 Abs. 1 und 2 sowie §11 Abs. 2 und 4. Die Deckungsprüfung ist dem Arbeitnehmer auf Verlangen vorzulegen. Die Annahmen „nur der ungedeckte Rest wird verrechnet“ und „Prüfzeitraum ist die Abrechnungswoche“ sind Festlegungen dieses Rechners und rechtlich nicht schriftlich bestätigt.
     </div>
 
     <div style="background:var(--warnbg);border:1px solid #e8b4bc;border-radius:5px;padding:12px 14px;font-size:.8rem;line-height:1.6">
@@ -904,7 +904,7 @@ function calcWeek(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst){
     if(!t.von||!t.bis)return;
     var r=daySurcharges(d.ds,t.von,t.bis,+t.pause||0,t.pauseVon||'',pg,pi,yi,basis,wmod,faktor,t.bezPause);
     surchargeTotal+=r.total;nettoTotal+=r.nH;faktorTotal+=r.fh;
-    // Deckbar laut Erklärung der KV-Partner: §10 Abs.1/2, §11 Abs.2/4 (nicht: Sondernacht §11 Abs.3, Verschiebung 25 %, Faktor)
+    // Deckbar: §10 Abs.1/2, §11 Abs.2/4 (nicht: Sondernacht §11 Abs.3, Verschiebung 25 %, Faktor)
     (r.s||[]).forEach(function(x){
       if(x.typ==='sa'||x.typ==='nacht'||(x.typ==='so'&&x.l.indexOf('Verschiebung')<0)||(x.typ==='nacht100'&&x.l.indexOf('Nacht-')===0))deckbar+=x.b;
     });
@@ -1187,7 +1187,7 @@ function weekHTML(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst,wr,ruheVerletzt
   if(wr.bezPauseNichtErhalten>0)statsItems.push('<span class="warn">'+wr.bezPauseNichtErhalten+'× bez. Pause nicht erhalten (§5 Abs. 4)</span>');
   else if(wr.bezPauseFaellig>0&&!wr.bezPauseAutoCount)statsItems.push('<span class="ok">'+wr.bezPauseFaellig+'× bez. Pause ✓</span>');
   if(wr.dk&&wr.dk.verfuegbar&&wr.dk.deckbar>0&&(wr.dk.aktiv||wr.dk.ue>0)){
-    if(wr.dk.aktiv)statsItems.push('<span class="ok" title="Deckungsprüfung gemäß Erklärung der KV-Partner zu §10/§11: Überzahlung (ohne SZ/UEL) minus Mindestwochenpauschalgage, gestellt gegen Zuschläge §10 Abs. 1/2 und §11 Abs. 2/4. Auf Verlangen vorzulegen.">Deckung §10/§11: Überzahlung '+fe(wr.dk.ue)+' · deckbare Zuschläge '+fe(wr.dk.deckbar)+' · gedeckt '+fe(wr.dk.gedeckt)+' · zu verrechnen '+fe(wr.dk.rest)+'</span>');
+    if(wr.dk.aktiv)statsItems.push('<span class="ok" title="Deckungsprüfung §10/§11: Überzahlung (ohne SZ/UEL) minus Mindestwochenpauschalgage, gestellt gegen Zuschläge §10 Abs. 1/2 und §11 Abs. 2/4. Auf Verlangen vorzulegen.">Deckung §10/§11: Überzahlung '+fe(wr.dk.ue)+' · deckbare Zuschläge '+fe(wr.dk.deckbar)+' · gedeckt '+fe(wr.dk.gedeckt)+' · zu verrechnen '+fe(wr.dk.rest)+'</span>');
     else statsItems.push('<span class="warn" title="Option in den Einstellungen: Zuschläge sind im Dienstvertrag durch Überzahlung abgegolten">Überzahlung '+fe(wr.dk.ue)+' würde deckbare Zuschläge ('+fe(wr.dk.deckbar)+') teilweise/ganz decken – nur bei entsprechender Vertragsklausel (Option nicht aktiv)</span>');
   }
   var nWorked=0;
