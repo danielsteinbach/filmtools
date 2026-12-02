@@ -208,17 +208,12 @@ table.st td.datum-cell{white-space:nowrap;width:76px;font-size:.76rem}
         </label>
       </div>
     </div>
-    <div class="fld">
-      <div class="toggle-box">
-        <p style="font-size:.76rem;margin-bottom:0"><strong>Zuschlagsbasis §10/§11</strong> — Die Zuschläge werden vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6); bei Berufen ohne Mindesttarif (freie Vereinbarung) wird die vereinbarte Gage herangezogen. Schichten über Mitternacht werden nach dem Starttag gerechnet. Bei Sa→So-Schichten werden Samstagszuschlag und Sondernacht (je 100 %) addiert; ob das zulässig ist, regelt der KV nicht ausdrücklich. Bei überzahlten Gagen siehe die Option zur Deckungsprüfung unten.</p>
-      </div>
-    </div>
     <div class="fld" style="grid-column:1/-1">
       <div class="toggle-box" style="padding:10px 14px">
         <label style="display:flex;align-items:flex-start;gap:10px;font-weight:400;cursor:pointer">
           <input type="checkbox" id="s-deckung" style="margin-top:3px;width:auto;flex-shrink:0">
           <span>
-            <strong>Zuschläge sind im Dienstvertrag durch Überzahlung abgegolten</strong> (Erklärung der KV-Partner zu §10/§11)<br>
+            <strong>Zuschläge sind im Dienstvertrag durch Überzahlung abgegolten</strong><br>
             <span style="font-size:.78rem;color:var(--grau);line-height:1.6">
               Nur ankreuzen, wenn der Dienstvertrag das ausdrücklich so regelt. Dann wird pro Woche die Überzahlung
               (vereinbarte Wochenpauschalgage ohne Sonderzahlungen/Urlaubsersatzleistung minus Mindestwochenpauschalgage)
@@ -334,6 +329,16 @@ table.st td.datum-cell{white-space:nowrap;width:76px;font-size:.76rem}
     KV-Zuschläge als Orientierungswerte. Folgende Fälle werden <strong>nicht oder nur näherungsweise</strong> abgebildet:
   </p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px">
+
+    <div style="background:var(--infobg);border:1px solid var(--infobord);border-radius:5px;padding:12px 14px;font-size:.8rem;line-height:1.6">
+      <strong style="display:block;margin-bottom:4px">Zuschlagsbasis §10/§11</strong>
+      Die Zuschläge werden vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6 und §11 Abs. 6); bei Berufen ohne Mindesttarif (freie Vereinbarung) wird die vereinbarte Gage herangezogen. Schichten über Mitternacht werden nach dem Starttag gerechnet. Bei Sa→So-Schichten werden Samstagszuschlag und Sondernacht (je 100&nbsp;%) addiert; ob das zulässig ist, regelt der KV nicht ausdrücklich. Bei überzahlten Gagen siehe die Option zur Deckungsprüfung in den Einstellungen.
+    </div>
+
+    <div style="background:var(--infobg);border:1px solid var(--infobord);border-radius:5px;padding:12px 14px;font-size:.8rem;line-height:1.6">
+      <strong style="display:block;margin-bottom:4px">Deckungsprüfung bei Überzahlung</strong>
+      Der KV-Text selbst enthält dazu keine Regel. Grundlage ist die gemeinsame Erklärung der KV-Partner zu §10 und §11 (veröffentlicht auf wko.at, Titel „2024“; nach Auskunft der Gewerkschaftsjuristen weiterhin anzuwenden, schriftliche Bestätigung ausständig). Daraus stammen die erfassten Zuschläge (§10 Abs. 1 und 2, §11 Abs. 2 und 4) und die Pflicht, die Deckungsprüfung auf Verlangen vorzulegen. Die Annahmen „nur ungedeckter Rest“ und „Prüfzeitraum Woche“ sind Festlegungen dieses Rechners.
+    </div>
 
     <div style="background:var(--warnbg);border:1px solid #e8b4bc;border-radius:5px;padding:12px 14px;font-size:.8rem;line-height:1.6">
       <strong style="display:block;color:var(--rot);margin-bottom:4px">⚠ §10 Abs. 4 — Ausnahme So/FT-Zuschlag</strong>
