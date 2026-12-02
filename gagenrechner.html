@@ -69,26 +69,6 @@
     font-size: .95rem; margin-top: 8px;
   }
   .gr-placeholder strong { display: block; font-size: 1.1rem; margin-bottom: 6px; color: var(--dunkel); }
-
-  /* §10/§11 Toggle */
-  .kv-toggle-box {
-    background: var(--infobg); border: 1px solid var(--infobord);
-    border-radius: 6px; padding: 14px 16px; margin: 14px 0 10px;
-  }
-  .kv-toggle-box p { margin: 0 0 10px; font-size: .85rem; line-height: 1.5; }
-  .kv-toggle-box .toggle-label { font-weight: 600; font-size: .88rem; display: block; margin-bottom: 8px; }
-  .kv-toggle-options { display: flex; flex-wrap: wrap; gap: 10px; }
-  .kv-toggle-options label {
-    display: flex; align-items: flex-start; gap: 7px;
-    font-weight: 400; font-size: .86rem; cursor: pointer; margin: 0; line-height: 1.4;
-  }
-  .kv-toggle-options input[type=radio] { margin-top: 3px; accent-color: var(--rot); flex-shrink: 0; }
-  .kv-hinweis {
-    background: var(--warnbg); border-left: 4px solid var(--rot);
-    padding: 10px 14px; margin: 8px 0 4px; font-size: .82rem; line-height: 1.5;
-    border-radius: 0 4px 4px 0; display: none;
-  }
-  .kv-hinweis.sichtbar { display: block; }
 </style>
 </head>
 <body>
@@ -200,31 +180,6 @@
       </div>
     </div>
 
-    <!-- §10/§11 Toggle -->
-    <div class="kv-toggle-box" style="margin-top:22px">
-      <span class="toggle-label">§10/§11 Sa/So/Feiertag- und Nachtarbeitszuschläge &ndash; Berechnungsbasis</span>
-      <p>
-        Mit dem KV ab 1.7.2026 entstand ein <strong>Widerspruch im KV-Text</strong>:
-        §10 Abs. 1 verweist auf den Stundenlohn gemäß <strong>§9 Abs. 5</strong>
-        (= vereinbarte Wochengage ÷ 40), während das neu eingefügte <strong>§10 Abs. 6</strong>
-        (ebenso §11 Abs. 6) ausdrücklich den <em>Mindestgagentarif × 4,33 ÷ 173</em>
-        als Berechnungsgrundlage vorschreibt. Eine Klärung ist im KV-Text nicht enthalten.
-      </p>
-      <div class="kv-toggle-options" role="radiogroup" aria-label="Berechnungsbasis §10/§11">
-        <label>
-          <input type="radio" name="kv-basis" value="vereinbart" checked>
-          <span><strong>Vereinbarte Wochengage (§9 Abs. 5)</strong><br>
-          Stundenlohn = vereinbarte Wochengrundgage ÷ 40</span>
-        </label>
-        <label>
-          <input type="radio" name="kv-basis" value="mindest">
-          <span><strong>KV-Mindestgagen-Stundenlohn (§10/§11 Abs. 6)</strong><br>
-          Stundenlohn = Mindestgagentarif × 4,33 ÷ 173</span>
-        </label>
-      </div>
-      <div class="kv-hinweis sichtbar" id="kv-hinweis-pos" style="display:none"></div>
-    </div>
-
     <div class="gr-grid">
       <div>
         <span class="gr-label">50 % Nachtarbeitszuschlag (Normalarbeitszeit)</span>
@@ -289,9 +244,9 @@
       <strong>Quellen &amp; Rechenweg:</strong> Kollektivvertrag Filmschaffende §§ 5, 7, 8, 9, 10, 11, 12, 16
       (wko.at, gültig ab 1.7.2026) · Mindestgagentarife 2024/2025/ab 1.7.2026 ·
       Alle Berechnungen mit voller Präzision (keine Kaskadenrundung); gerundet wird nur die Anzeige.
-      Mindestgagen-Vergleich centgerundet. Zum §10/§11-Toggle: §10 Abs. 1 verweist auf §9 Abs. 5
-      (vereinbarte Wochengage ÷ 40), §10 Abs. 6 und §11 Abs. 6 schreiben den Mindestgagentarif × 4,33 ÷ 173
-      vor &ndash; ein Widerspruch im KV-Text ab 1.7.2026, der von den Kollektivvertragsparteien zu klären wäre. Die Tageszuschläge (§10 Abs. 2 und 5) beruhen in beiden Varianten auf Wochengage ÷ 5; Abs. 6 regelt nur den Stundenlohn.
+      Mindestgagen-Vergleich centgerundet. Die Zuschläge nach §10/§11 werden vom Stundenlohn des Mindestgagentarifs
+      gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6 und §11 Abs. 6); bei Berufsgruppen ohne Mindestgagentarif
+      wird die vereinbarte Gage herangezogen. Die Tageszuschläge (§10 Abs. 2 und 5) beruhen auf der Tagesgage (Wochengage ÷ 5).
       Ohne Gewähr; maßgeblich ist der Kollektivvertrag.
     </p>
   </div><!-- /gr-ergebnis -->
@@ -579,16 +534,6 @@ var GR = (function () {
 
   badge.addEventListener('click', setzeMinimum);
   inpP.addEventListener('input', render);
-  document.querySelectorAll('input[name="kv-basis"]').forEach(function (r) {
-    r.addEventListener('change', render);
-  });
-
-  function getBasis() {
-    var radios = document.querySelectorAll('input[name="kv-basis"]');
-    for (var i = 0; i < radios.length; i++) { if (radios[i].checked) return radios[i].value; }
-    return 'vereinbart';
-  }
-
   function render() {
     var P = parseFloat(String(inpP.value).replace(',', '.'));
     var hasBeruf = (selPos.value !== '');
@@ -628,24 +573,15 @@ var GR = (function () {
       });
     });
 
-    // §10/§11 Zuschläge
-    var basis  = getBasis();
-    var hinweis = $('kv-hinweis-pos');
+    // §10/§11 Zuschläge: Stundenlohn aus Mindestgagentarif (Abs. 6); ohne Mindesttarif: vereinbarte Gage
+    var basis = (minW && minW > 0) ? 'mindest' : 'vereinbart';
     if (basis === 'mindest') {
-      if (!minW || minW === 0) {
-        hinweis.style.display = 'block';
-        hinweis.textContent = '⚠ Für die §10/§11-Mindestgagen-Basis bitte eine Berufsgruppe auswählen.';
-        ['w-nacht50','w-sa100','w-saso','w-ft'].forEach(function(id){ $(id).innerHTML='&ndash;'; });
-      } else {
-        hinweis.style.display = 'none';
-        var mz = GR.calcMindestZuschlaege(minW);
-        $('w-nacht50').textContent = fmt(mz.nacht50);
-        $('w-sa100').textContent   = fmt(mz.sa100);
-        $('w-saso').textContent    = fmt(mz.saso);
-        $('w-ft').textContent      = fmt(mz.feiertag);
-      }
+      var mz = GR.calcMindestZuschlaege(minW);
+      $('w-nacht50').textContent = fmt(mz.nacht50);
+      $('w-sa100').textContent   = fmt(mz.sa100);
+      $('w-saso').textContent    = fmt(mz.saso);
+      $('w-ft').textContent      = fmt(mz.feiertag);
     } else {
-      hinweis.style.display = 'none';
       $('w-nacht50').textContent = fmt(o.nacht50_vb);
       $('w-sa100').textContent   = fmt(o.sa100_vb);
       $('w-saso').textContent    = fmt(o.saso_vb);
@@ -654,12 +590,12 @@ var GR = (function () {
 
     var bT = basis === 'mindest'
       ? 'Mindestgagen-Stundenlohn (§10/§11 Abs. 6): Mindestgagentarif × 4,33 ÷ 173'
-      : 'Vereinbarte Wochengrundgage ÷ 40 (§9 Abs. 5)';
+      : 'Berufsgruppe ohne Mindestgagentarif: vereinbarte Wochengrundgage ÷ 40';
     $('fn-nacht50').textContent = '§11 Abs. 2: 50 % des Stundenlohns für Nachtstunden (22–6 Uhr) in der NAZ — ' + bT;
     $('fn-sa100').textContent   = '§10 Abs. 1: 100 % des Stundenlohns ab der 5. Sa-Stunde / ab 15:00 — ' + bT;
     var bTag = basis === 'mindest'
       ? 'Tagesgage = Mindest-Wochengage ÷ 5 (Abs. 6 regelt nur den Stundenlohn; die Tagesbasis ist eine Auslegung)'
-      : 'Tagesgage = vereinbarte Wochengrundgage ÷ 5';
+      : 'Tagesgage = vereinbarte Wochengrundgage ÷ 5 (kein Mindestgagentarif)';
     $('fn-saso').textContent    = '§10 Abs. 5: 25 % der Tagesgage (Sa/So bei verschobener Arbeitswoche) — ' + bTag;
     $('fn-ft').textContent      = '§10 Abs. 2: 100 % der Tagesgage (Sonn-/Feiertag; Sonntagszuschlag nur ohne Verschiebung) — ' + bTag;
 
