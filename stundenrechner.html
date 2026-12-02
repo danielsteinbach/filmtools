@@ -210,7 +210,25 @@ table.st td.datum-cell{white-space:nowrap;width:76px;font-size:.76rem}
     </div>
     <div class="fld">
       <div class="toggle-box">
-        <p style="font-size:.76rem;margin-bottom:0"><strong>Zuschlagsbasis §10/§11</strong> — Die Zuschläge werden vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6); bei Berufen ohne Mindesttarif (freie Vereinbarung) wird die vereinbarte Gage herangezogen. Eine Deckungsprüfung bei Überzahlung (gemeinsame Erklärung der KV-Partner zu §10/§11) ist noch nicht berücksichtigt: Bei überzahlten Gagen können die ausgewiesenen Zuschläge ganz oder teilweise entfallen.</p>
+        <p style="font-size:.76rem;margin-bottom:0"><strong>Zuschlagsbasis §10/§11</strong> — Die Zuschläge werden vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6); bei Berufen ohne Mindesttarif (freie Vereinbarung) wird die vereinbarte Gage herangezogen. Schichten über Mitternacht werden nach dem Starttag gerechnet. Bei Sa→So-Schichten werden Samstagszuschlag und Sondernacht (je 100 %) addiert; ob das zulässig ist, regelt der KV nicht ausdrücklich. Bei überzahlten Gagen siehe die Option zur Deckungsprüfung unten.</p>
+      </div>
+    </div>
+    <div class="fld" style="grid-column:1/-1">
+      <div class="toggle-box" style="padding:10px 14px">
+        <label style="display:flex;align-items:flex-start;gap:10px;font-weight:400;cursor:pointer">
+          <input type="checkbox" id="s-deckung" style="margin-top:3px;width:auto;flex-shrink:0">
+          <span>
+            <strong>Zuschläge sind im Dienstvertrag durch Überzahlung abgegolten</strong> (Erklärung der KV-Partner zu §10/§11)<br>
+            <span style="font-size:.78rem;color:var(--grau);line-height:1.6">
+              Nur ankreuzen, wenn der Dienstvertrag das ausdrücklich so regelt. Dann wird pro Woche die Überzahlung
+              (vereinbarte Wochenpauschalgage ohne Sonderzahlungen/Urlaubsersatzleistung minus Mindestwochenpauschalgage)
+              gegen die Zuschläge nach §10 Abs. 1 und 2 sowie §11 Abs. 2 und 4 gestellt; verrechnet wird nur der nicht gedeckte Teil.
+              Immer voll verrechnet werden Sondernacht (§11 Abs. 3), die 25-%-Verschiebung und die Stunden über dem Limit (Faktor).
+              Die Deckungsprüfung ist dem Arbeitnehmer auf Verlangen vorzulegen. Annahmen dieses Rechners (rechtlich noch nicht schriftlich bestätigt):
+              bei Teildeckung wird nur der ungedeckte Rest verrechnet, Prüfzeitraum ist die Abrechnungswoche.
+            </span>
+          </span>
+        </label>
       </div>
     </div>
   </div>
@@ -808,7 +826,7 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
 var KEY='gr-stunden-v1';
 var state={
   meta:{personName:'',svnr:'',projektname:'',startDatum:'',endDatum:'',berufIndex:-1,jahrIndex:2,
-        pauschalgage:0,wochenmodell:5,kvBasis:'mindest',faktor:1.5,diaet:15.40,bezPauseAuto:true,berufCustom:''},
+        pauschalgage:0,wochenmodell:5,kvBasis:'mindest',deckung:false,faktor:1.5,diaet:15.40,bezPauseAuto:true,berufCustom:''},
   wochen:{},
   tage:{}
 };
@@ -873,7 +891,7 @@ function calcWeek(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst){
   var active=days.filter(function(d){return d.inRange});
   var teilDiv=(wst.teilwocheArt==='sechstel')?6:(wst.teilwocheArt==='fuenftel')?5:wmod;
   var wochenbasis=partial?GR.r2(active.length*pg/teilDiv):pg;
-  var surchargeTotal=0,nettoTotal=0,faktorTotal=0;
+  var surchargeTotal=0,nettoTotal=0,faktorTotal=0,deckbar=0;
   var bezPauseFaellig=0,bezPauseNichtErhalten=0,bezPauseAutoCount=0,ausserhalbTage=0,drinnenTage=0;
   var dayWarns={}; // ds → [warns]
   active.forEach(function(d){
@@ -881,6 +899,10 @@ function calcWeek(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst){
     if(!t.von||!t.bis)return;
     var r=daySurcharges(d.ds,t.von,t.bis,+t.pause||0,t.pauseVon||'',pg,pi,yi,basis,wmod,faktor,t.bezPause);
     surchargeTotal+=r.total;nettoTotal+=r.nH;faktorTotal+=r.fh;
+    // Deckbar laut Erklärung der KV-Partner: §10 Abs.1/2, §11 Abs.2/4 (nicht: Sondernacht §11 Abs.3, Verschiebung 25 %, Faktor)
+    (r.s||[]).forEach(function(x){
+      if(x.typ==='sa'||x.typ==='nacht'||(x.typ==='so'&&x.l.indexOf('Verschiebung')<0)||(x.typ==='nacht100'&&x.l.indexOf('Nacht-')===0))deckbar+=x.b;
+    });
     if(r.nH>9){bezPauseFaellig++;if(state.meta.bezPauseAuto){bezPauseAutoCount++;}else if(!t.bezPause){bezPauseNichtErhalten++;}}
     // A7: Diät nur wenn nH>3
     if(t.ausserhalb&&r.nH>3)ausserhalbTage++;
@@ -904,7 +926,18 @@ function calcWeek(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst){
     var gapMin=dayDiff*1440+cVon-pBis;
     if(gapMin<660){ruheWarn.push({ds:worked[ri].ds,gapH:Math.round(gapMin*10/60)/10});}
   }
-  return{wochenbasis,surchargeTotal,total:GR.r2(wochenbasis+surchargeTotal),
+  // Deckungsprüfung (pro Woche): Überzahlung = vereinbarte Pauschalgage ohne SZ/UEL − Mindestpauschalgage ohne SZ/UEL
+  var minPG=(pi>=0)?GR.mindestPauschalgage(pi,yi):0;
+  var dk={verfuegbar:minPG>0,aktiv:false,ue:0,deckbar:GR.r2(deckbar),gedeckt:0,rest:GR.r2(deckbar)};
+  if(minPG>0){
+    var ueVoll=Math.max(0,(pg-minPG)/GR.F);
+    dk.ue=GR.r2(ueVoll*(partial&&pg>0?wochenbasis/pg:1));
+    dk.aktiv=!!state.meta.deckung;
+    if(dk.aktiv){dk.gedeckt=GR.r2(Math.min(dk.ue,deckbar));dk.rest=GR.r2(deckbar-dk.gedeckt);}
+  }
+  var surchargeBrutto=GR.r2(surchargeTotal);
+  surchargeTotal=GR.r2(surchargeTotal-dk.gedeckt);
+  return{wochenbasis,surchargeTotal,surchargeBrutto,dk,total:GR.r2(wochenbasis+surchargeTotal),
          nettoTotal,faktorTotal,bezPauseFaellig,bezPauseNichtErhalten,bezPauseAutoCount,
          ausserhalbTage,drinnenTage,activeDays:active.length,partial,
          warn60h,ruheWarn,dayWarns};
@@ -1148,6 +1181,10 @@ function weekHTML(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst,wr,ruheVerletzt
   if(wr.bezPauseAutoCount)statsItems.push('<span class="ok">'+wr.bezPauseAutoCount+'× Bez. Pause ✓ (auto)</span>');
   if(wr.bezPauseNichtErhalten>0)statsItems.push('<span class="warn">'+wr.bezPauseNichtErhalten+'× bez. Pause nicht erhalten (§5 Abs. 4)</span>');
   else if(wr.bezPauseFaellig>0&&!wr.bezPauseAutoCount)statsItems.push('<span class="ok">'+wr.bezPauseFaellig+'× bez. Pause ✓</span>');
+  if(wr.dk&&wr.dk.verfuegbar&&wr.dk.deckbar>0&&(wr.dk.aktiv||wr.dk.ue>0)){
+    if(wr.dk.aktiv)statsItems.push('<span class="ok" title="Deckungsprüfung gemäß Erklärung der KV-Partner zu §10/§11: Überzahlung (ohne SZ/UEL) minus Mindestwochenpauschalgage, gestellt gegen Zuschläge §10 Abs. 1/2 und §11 Abs. 2/4. Auf Verlangen vorzulegen.">Deckung §10/§11: Überzahlung '+fe(wr.dk.ue)+' · deckbare Zuschläge '+fe(wr.dk.deckbar)+' · gedeckt '+fe(wr.dk.gedeckt)+' · zu verrechnen '+fe(wr.dk.rest)+'</span>');
+    else statsItems.push('<span class="warn" title="Option in den Einstellungen: Zuschläge sind im Dienstvertrag durch Überzahlung abgegolten">Überzahlung '+fe(wr.dk.ue)+' würde deckbare Zuschläge ('+fe(wr.dk.deckbar)+') teilweise/ganz decken – nur bei entsprechender Vertragsklausel (Option nicht aktiv)</span>');
+  }
   var nWorked=0;
   days.forEach(function(d){var q=state.tage[d.ds];if(d.inRange&&q&&q.von&&q.bis)nWorked++;});
   if(wmod===5&&nWorked>=6)statsItems.push('<span class="warn" title="KV §7 Abs.2 bzw. WKO-Erläuterung: Mo–Sa je 10 h. Im 5-Tage-Modell rechnet der Rechner mit der Faktorgrenze 12 h je Tag.">\u26a0 '+nWorked+' Arbeitstage in einer 5-Tage-Woche – <a href="#" data-sw6="'+wk+'" style="color:inherit;text-decoration:underline">auf 6-Tage-Modell (Faktorgrenze 10 h) umstellen</a></span>');
@@ -1298,6 +1335,7 @@ function renderGesamt(rows,gtotal,totAusserh,totDrinnen,totBPF,totBPN,diaet){
     var l='KW '+kwN+' ('+dShort(ymd(mon))+')';
     var basis=r.wr.partial?fe(r.wr.wochenbasis)+' (TW)':fe(r.wr.wochenbasis);
     var z=r.wr.surchargeTotal>0?'+ '+fe(r.wr.surchargeTotal):'';
+    if(r.wr.dk&&r.wr.dk.gedeckt>0)z+=' <small>(brutto '+fe(r.wr.surchargeBrutto)+', gedeckt durch Überzahlung '+fe(r.wr.dk.gedeckt)+')</small>';
     return'<tr><td>'+l+'</td><td>'+basis+'</td><td>'+z+'</td><td><strong>'+fe(r.wr.total)+'</strong></td></tr>';
   }).join('');
   document.getElementById('gesamt-tbody').innerHTML=tbody;
@@ -1355,6 +1393,7 @@ function syncUIFromState(){
   if(el('s-faktor'))el('s-faktor').value=m.faktor||1.5;
   if(el('s-diaet'))el('s-diaet').value=m.diaet||15.40;
   if(el('s-bezpause-auto'))el('s-bezpause-auto').checked=!!m.bezPauseAuto;
+  if(el('s-deckung'))el('s-deckung').checked=!!m.deckung;
   var rb=document.querySelector('input[name="kv-basis"][value="'+(m.kvBasis||'vereinbart')+'"]');
   if(rb)rb.checked=true;
 }
@@ -1430,6 +1469,8 @@ function initSetup(){
     if(bcEl)state.meta.berufCustom=bcEl.value;
     var bpa=document.getElementById('s-bezpause-auto');
     if(bpa)state.meta.bezPauseAuto=bpa.checked;
+    var dkEl=document.getElementById('s-deckung');
+    if(dkEl)state.meta.deckung=dkEl.checked;
     state.meta.kvBasis='mindest';
     save();renderAll();
   }
@@ -1440,6 +1481,7 @@ function initSetup(){
   });
   document.querySelectorAll('input[name="kv-basis"]').forEach(function(r){r.addEventListener('change',onMeta)});
   var bpaEl=document.getElementById('s-bezpause-auto');if(bpaEl)bpaEl.addEventListener('change',onMeta);
+  var dkEl2=document.getElementById('s-deckung');if(dkEl2)dkEl2.addEventListener('change',onMeta);
 }
 
 /* ====================================================
@@ -1481,6 +1523,7 @@ function exportEingabenXLSX(){
     rows.push(['Bez. Pause in Mittagspause eingerechnet:',m.bezPauseAuto?'Ja':'Nein']);
     rows.push(['Faktor ÜSt über Limit:',m.faktor||1.5]);
     rows.push(['Diät (€/Tag):',m.diaet||15.40]);
+    rows.push(['Zuschläge durch Überzahlung abgegolten:',m.deckung?'Ja':'Nein']);
     rows.push([]);
     rows.push(['Datum','Wochentag','Von','Bis','Pause (Min)','Pause ab','Außerhalb (j/n)','Notiz','Bez. Pause erhalten (j/n)','Tagesart (leer=Auto)','Optionen']);
     var DAYS2=['So','Mo','Di','Mi','Do','Fr','Sa'];
@@ -1539,6 +1582,7 @@ function importFromXLSX(file){
         var bpCell=cell(12,1);state.meta.bezPauseAuto=bpCell.toLowerCase().includes('ja');
         var fak=parseFloat(cell(13,1));if(!isNaN(fak))state.meta.faktor=fak;
         var dv=parseFloat(cell(14,1));if(!isNaN(dv))state.meta.diaet=dv;
+        state.meta.deckung=/^zuschl/i.test(cell(15,0))&&cell(15,1).toLowerCase().includes('ja');
         state.tage={};state.wochen={};
         for(var i=16;i<rows.length;i++){
           var ds2=cell(i,0);
@@ -1631,7 +1675,7 @@ function exportErgebnisseXLSX(){
         rows.push([wk,d.ds,DAYS3[dd.getDay()],t.von,bisLbl(d.ds,t),
           GR.r2(res.nH),GR.r2(res.nightH),GR.r2(res.fh),chips,GR.r2(res.total),aussTxt,nts.join(' | ')]);
       });
-      rows.push(['','','','','','','','','Wochenbasis: '+wr.wochenbasis.toFixed(2)+'  Zuschläge: '+wr.surchargeTotal.toFixed(2),''+GR.r2(wr.total),'']);
+      rows.push(['','','','','','','','','Wochenbasis: '+wr.wochenbasis.toFixed(2)+'  Zuschläge: '+wr.surchargeTotal.toFixed(2)+(wr.dk&&wr.dk.gedeckt>0?'  (brutto '+wr.surchargeBrutto.toFixed(2)+', gedeckt durch Überzahlung '+wr.dk.gedeckt.toFixed(2)+')':''),''+GR.r2(wr.total),'']);
       mTotal+=wr.total;gTotal+=wr.total;rows.push([]);
     });
     // Letzter Monat
@@ -1694,7 +1738,7 @@ function exportErgebnissePDF(){
       mT=0;
     }
     if(thisMonth)mLbl=thisMonth;
-    html+='<tr class="wk"><td colspan="8">KW '+wk+(partial?' (Teilwoche)':'')+' ['+wmod_wk+'T]&nbsp;&nbsp;Wochenbasis: '+fe3(wr.wochenbasis)+'&nbsp;&nbsp;Zuschläge: '+fe3(wr.surchargeTotal)+'</td><td>'+fe3(wr.total)+'</td></tr>';
+    html+='<tr class="wk"><td colspan="8">KW '+wk+(partial?' (Teilwoche)':'')+' ['+wmod_wk+'T]&nbsp;&nbsp;Wochenbasis: '+fe3(wr.wochenbasis)+'&nbsp;&nbsp;Zuschläge: '+fe3(wr.surchargeTotal)+(wr.dk&&wr.dk.gedeckt>0?' (brutto '+fe3(wr.surchargeBrutto)+', gedeckt durch Überzahlung '+fe3(wr.dk.gedeckt)+')':'')+'</td><td>'+fe3(wr.total)+'</td></tr>';
     days.forEach(function(d){
       if(!d.inRange)return;var t=getTag(d.ds);if(!t.von||!t.bis)return;
       var res=daySurcharges(d.ds,t.von,t.bis,+t.pause||0,t.pauseVon||'',pg,pi,yi,basis,wmod_wk,faktor,t.bezPause);
