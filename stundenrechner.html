@@ -210,7 +210,7 @@ table.st td.datum-cell{white-space:nowrap;width:76px;font-size:.76rem}
     </div>
     <div class="fld">
       <div class="toggle-box">
-        <p style="font-size:.76rem;margin-bottom:0"><strong>Zuschlagsbasis §10/§11</strong> — Die Zuschläge werden vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6). Eine Deckungsprüfung bei Überzahlung (gemeinsame Erklärung der KV-Partner zu §10/§11) ist noch nicht berücksichtigt: Bei überzahlten Gagen können die ausgewiesenen Zuschläge ganz oder teilweise entfallen.</p>
+        <p style="font-size:.76rem;margin-bottom:0"><strong>Zuschlagsbasis §10/§11</strong> — Die Zuschläge werden vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6); bei Berufen ohne Mindesttarif (freie Vereinbarung) wird die vereinbarte Gage herangezogen. Eine Deckungsprüfung bei Überzahlung (gemeinsame Erklärung der KV-Partner zu §10/§11) ist noch nicht berücksichtigt: Bei überzahlten Gagen können die ausgewiesenen Zuschläge ganz oder teilweise entfallen.</p>
       </div>
     </div>
   </div>
@@ -619,7 +619,7 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
 
   var nM=Math.max(0,bb-vv-pm0),nH=nM/60;
   var std,tg;
-  if(pi>=0){std=GR.mindestStundenlohn(pi,yi);tg=GR.mindestTagesgage(pi,yi);}
+  if(pi>=0&&GR.mindestStundenlohn(pi,yi)>0){std=GR.mindestStundenlohn(pi,yi);tg=GR.mindestTagesgage(pi,yi);}
   else{std=GR.stundenlohnVon(pg);tg=GR.tagesgageVon(pg);}
   var vstd=GR.stundenlohnVon(pg);
   var thr=(wmod===6)?10:(typ0==='samstag'?10:12);
