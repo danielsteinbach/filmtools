@@ -180,8 +180,8 @@ table.st td.datum-cell{white-space:nowrap;width:76px;font-size:.76rem}
   <div class="grid3" style="margin-top:4px">
     <div class="fld">
       <label for="s-faktor">Faktor auf Gesamtentgelt für Stunden über Limit</label>
-      <input type="number" id="s-faktor" value="1.5" min="1" step="0.1">
-      <p class="fn">Wird auf den vollen OL-Stundenlohn (Over-Limit, für Arbeitszeit über 12 Stunden im 5-Tage-Modell bzw. über 10 Stunden im 6-Tage-Modell) angewendet — inkl. ÜSt- und Nachtzuschlag, nicht nur auf den Grundlohn. Kein KV-Zuschlag, frei vereinbar. → <a href="ueberstundenrechner.html" style="color:inherit">Rechner</a></p>
+      <input type="number" id="s-faktor" value="2.0" min="1" step="0.1">
+      <p class="fn">Berechnungsbasis: Gesamtentgelt je Stunde über dem Tageslimit (12 Stunden im 5-Tage-Modell, 10 Stunden im 6-Tage-Modell) = Stundenlohn + 100&nbsp;% Überstundenzuschlag + ggf. Nachtzuschlag (50 bzw. 100&nbsp;%) und Samstagszuschlag (100&nbsp;%). Dieser Betrag wird mit dem Faktor multipliziert. Kein KV-Zuschlag. Arbeitszeit über 12 Stunden täglich ist gesetzlich nicht gedeckt; der Faktor ändert daran nichts.</p>
     </div>
     <div class="fld">
       <label for="s-diaet">Diäten außerhalb Firmensitz (>3h, §17)</label>
@@ -831,7 +831,7 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
 var KEY='gr-stunden-v1';
 var state={
   meta:{personName:'',svnr:'',projektname:'',startDatum:'',endDatum:'',berufIndex:-1,jahrIndex:2,
-        pauschalgage:0,wochenmodell:5,kvBasis:'mindest',deckung:false,faktor:1.5,diaet:15.40,bezPauseAuto:true,berufCustom:''},
+        pauschalgage:0,wochenmodell:5,kvBasis:'mindest',deckung:false,faktor:2,diaet:15.40,bezPauseAuto:true,berufCustom:''},
   wochen:{},
   tage:{}
 };
@@ -968,7 +968,7 @@ function renderAll(){
   ph.style.display='none';
   var wks=weeksFor(s,e);
   var pg=+state.meta.pauschalgage,wmod=+state.meta.wochenmodell||5;
-  var faktor=+state.meta.faktor||1.5,basis='mindest';
+  var faktor=+state.meta.faktor||2,basis='mindest';
   var pi=+state.meta.berufIndex,yi=+state.meta.jahrIndex||2;
   var diaet=+state.meta.diaet||15.40;
 
@@ -1395,7 +1395,7 @@ function syncUIFromState(){
   if(el('s-beruf-custom'))el('s-beruf-custom').value=m.berufCustom||'';
   if(el('s-jahr'))el('s-jahr').value=m.jahrIndex>=0?m.jahrIndex:2;
   if(el('s-gage'))el('s-gage').value=m.pauschalgage||'';
-  if(el('s-faktor'))el('s-faktor').value=m.faktor||1.5;
+  if(el('s-faktor'))el('s-faktor').value=m.faktor||2;
   if(el('s-diaet'))el('s-diaet').value=m.diaet||15.40;
   if(el('s-bezpause-auto'))el('s-bezpause-auto').checked=!!m.bezPauseAuto;
   if(el('s-deckung'))el('s-deckung').checked=!!m.deckung;
@@ -1420,7 +1420,7 @@ function initSetup(){
   if(bcInit)bcInit.value=state.meta.berufCustom||'';
   sj.value=state.meta.jahrIndex>=0?state.meta.jahrIndex:2;
   document.getElementById('s-gage').value=state.meta.pauschalgage||'';
-  document.getElementById('s-faktor').value=state.meta.faktor||1.5;
+  document.getElementById('s-faktor').value=state.meta.faktor||2;
   document.getElementById('s-diaet').value=state.meta.diaet||15.40;
   var bpaInit=document.getElementById('s-bezpause-auto');if(bpaInit)bpaInit.checked=!!state.meta.bezPauseAuto;
   var dkInit=document.getElementById('s-deckung');if(dkInit)dkInit.checked=!!state.meta.deckung;
@@ -1470,7 +1470,7 @@ function initSetup(){
       }
     }
     state.meta.pauschalgage=newGage;
-    state.meta.faktor=+document.getElementById('s-faktor').value||1.5;
+    state.meta.faktor=+document.getElementById('s-faktor').value||2;
     state.meta.diaet=+document.getElementById('s-diaet').value||15.40;
     var bcEl=document.getElementById('s-beruf-custom');
     if(bcEl)state.meta.berufCustom=bcEl.value;
@@ -1528,7 +1528,7 @@ function exportEingabenXLSX(){
     var wmLabel3=wmVals3.length&&wmVals3.every(function(v){return v===wmVals3[0]})?wmVals3[0]+'-Tage (einheitlich)':'wechselnd – siehe Kalenderwochen';
     rows.push(['Wochenmodell:',wmLabel3]);
     rows.push(['Bez. Pause in Mittagspause eingerechnet:',m.bezPauseAuto?'Ja':'Nein']);
-    rows.push(['Faktor ÜSt über Limit:',m.faktor||1.5]);
+    rows.push(['Faktor ÜSt über Limit:',m.faktor||2]);
     rows.push(['Diät (€/Tag):',m.diaet||15.40]);
     rows.push(['Zuschläge durch Überzahlung abgegolten:',m.deckung?'Ja':'Nein']);
     rows.push([]);
@@ -1627,7 +1627,7 @@ function exportErgebnisseXLSX(){
   loadXLSX(function(){
     var wb=XLSX.utils.book_new();
     var m=state.meta,pg=+m.pauschalgage,wmod=+m.wochenmodell||5;
-    var faktor=+m.faktor||1.5,basis='mindest';
+    var faktor=+m.faktor||2,basis='mindest';
     var pi=+m.berufIndex,yi=+m.jahrIndex||2,diaet=+m.diaet||15.40;
     var fe2=function(v){return v!=null?GR.r2(v):0;};
     var rows=[];
@@ -1703,7 +1703,7 @@ function exportErgebnisseXLSX(){
 
 function exportErgebnissePDF(){
   var m=state.meta,pg=+m.pauschalgage,wmod=+m.wochenmodell||5;
-  var faktor=+m.faktor||1.5,basis='mindest';
+  var faktor=+m.faktor||2,basis='mindest';
   var pi=+m.berufIndex,yi=+m.jahrIndex||2,diaet=+m.diaet||15.40;
   var fe3=function(v){return v!=null?new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'}).format(GR.r2(v)):'';};
   var DAYS4=['So','Mo','Di','Mi','Do','Fr','Sa'];
