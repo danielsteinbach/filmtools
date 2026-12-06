@@ -473,14 +473,22 @@ var GR = (function () {
 
 
 
-  /* ---------- Netto-Schätzung (Angestellte/r, Stand 2026) ----------
-   * SV: 18,07 % (KV 3,87 + PV 10,25 + AV 2,95 + AK 0,5 + WBF 0,5), AV-Staffelung bei kleinen Einkommen,
-   *     Höchstbeitragsgrundlage 6.930 €/Monat (231 €/Tag); Sonderzahlungen 17,07 %.
-   * Lohnsteuer: Tarif 2026, Werbungskostenpauschale 132 €, Verkehrsabsetzbetrag 496 €, Jahreswert = 12 × Monat.
-   * Sonderzahlungen/UEL: grob mit 6 % Lohnsteuer. Quellen: BMF, WKO (2026). */
-  var STEUER = [[13539, 0], [21992, 0.2], [36458, 0.3], [70365, 0.4], [104859, 0.48], [1000000, 0.5], [Infinity, 0.55]];
+  /* ---------- Netto-Schätzung (Angestellte/r) ----------
+   * Parameter je Tabellenjahr: Tarifstufen (Inflationsanpassungsverordnung), Verkehrsabsetzbetrag,
+   * Höchstbeitragsgrundlage (HBG, Monat), AlV-Staffelung (Grenzen für 0 / 1 / 2 % Arbeitnehmeranteil statt 2,95 %).
+   * SV: 18,07 % (KV 3,87 + PV 10,25 + AV 2,95 + AK 0,5 + WBF 0,5); Sonderzahlungen 17,07 %.
+   * Lohnsteuer: Werbungskostenpauschale 132 €, Jahreswert = 12 × Monat.
+   * Sonderzahlungen/UEL-Anteil: 6 % Lohnsteuer nach 620 € Freibetrag (einmal pro Jahr, bei der ersten Sonderzahlung).
+   * Quellen 2026: BMF, WKO; 2027: BGBl. II Nr. 260/2026 (Inflationsanpassungsverordnung 2027), voraussichtliche SV-Werte 2027. */
+  var NETTO_PAR = {
+    2026: { steuer: [[13539, 0], [21992, 0.2], [36458, 0.3], [70365, 0.4], [104859, 0.48], [1000000, 0.5], [Infinity, 0.55]],
+            vab: 496, hbg: 6930, av: [2225, 2427, 2630] },
+    2027: { steuer: [[13846, 0], [22491, 0.2], [37285, 0.3], [71960, 0.4], [107236, 0.48], [1000000, 0.5], [Infinity, 0.55]],
+            vab: 508, hbg: 7410, av: [2327, 2539, 2751] }
+  };
+  function nettoPar() { return NETTO_PAR[Number($('gr-jahr').value) === 3 ? 2027 : 2026]; }
   function einkommensteuer(j) {
-    var st = 0, von = 0;
+    var STEUER = nettoPar().steuer, st = 0, von = 0;
     for (var i = 0; i < STEUER.length; i++) {
       if (j > von) { st += (Math.min(j, STEUER[i][0]) - von) * STEUER[i][1]; }
       von = STEUER[i][0];
@@ -488,24 +496,30 @@ var GR = (function () {
     return st;
   }
   function nettoMonat(b) {                 // laufender Bezug, Monat
-    var red = b <= 2225 ? 0.0295 : b <= 2427 ? 0.0195 : b <= 2630 ? 0.0095 : 0;
-    var sv  = Math.min(b, 6930) * (0.1807 - red);
+    var P = nettoPar();
+    var red = b <= P.av[0] ? 0.0295 : b <= P.av[1] ? 0.0195 : b <= P.av[2] ? 0.0095 : 0;
+    var sv  = Math.min(b, P.hbg) * (0.1807 - red);
     var jahr = Math.max(0, (b - sv) * 12 - 132);
-    var lst = Math.max(0, (einkommensteuer(jahr) - 496) / 12);
+    var lst = Math.max(0, (einkommensteuer(jahr) - P.vab) / 12);
     return b - sv - lst;
   }
-  var SZ_NETTO = (1 - 0.1707) * 0.94;                               // Sonderzahlung: SV 17,07 %, dann 6 % Lohnsteuer (ohne 620-€-Freibetrag)
+  function szNetto(x) {                    // Sonderzahlung brutto -> netto: SV 17,07 %, dann 6 % Lohnsteuer nach 620 € Freibetrag
+    var n = x * (1 - 0.1707);
+    return n - 0.06 * Math.max(0, n - 620);
+  }
   var fmtE = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   function ca(x) { return 'ca. ' + fmtE.format(Math.floor(x / 10) * 10); }   // Schätzung, abgerundet auf volle 10 €
-  function nettoJahrZusatz() {
-    var y = Number($('gr-jahr').value);
-    return y === 3 ? ' Die Steuer- und SV-Werte für 2027 stehen noch nicht endgültig fest; gerechnet wird mit den Werten 2026 (tendenziell etwas vorsichtig).'
-      : y < 2 ? ' Gerechnet wird mit den Steuer- und SV-Werten 2026, nicht mit denen des gewählten Jahres.' : '';
+  function nettoAnnahmen() {
+    var j27 = Number($('gr-jahr').value) === 3;
+    return 'Das ist eine grobe Schätzung für ein durchgehend beschäftigtes Monat als Angestellte/r, abgerundet auf volle 10 €. '
+      + (j27 ? 'Rechenbasis ist 2027: Steuertarif und Verkehrsabsetzbetrag nach der Inflationsanpassungsverordnung 2027, Höchstbeitragsgrundlage 7.410 € und AlV-Staffelung 2027 (voraussichtliche SV-Werte; die SV-Beitragssätze sind als unverändert angenommen). '
+             : 'Rechenbasis sind die Werte 2026 (auch bei älteren Tabellen). ')
+      + 'Gerechnet wird für laufende Monatsbruttogagen oberhalb der Geringfügigkeitsgrenze (551,10 €) bis zur Höchstbeitragsgrundlage ' + (j27 ? '7.410 €' : '6.930 €') + '; darüber ist die Sozialversicherung gedeckelt und die Schätzung wird ungenauer. '
+      + 'Sozialversicherung 18,07 % (in Wien 18,32 %; bis ' + fmtE.format(nettoPar().av[2]) + ' brutto niedriger wegen der AlV-Staffelung) und Lohnsteuer nach Tarif mit Verkehrsabsetzbetrag, '
+      + 'ohne Diäten, Pendlerpauschale, Familienbonus, Alleinverdienerabsetzbetrag und Gewerkschaftsbeitrag; bei kleinen Jahreseinkommen kommen Rückerstattungen erst mit der Arbeitnehmerveranlagung dazu. '
+      + 'Sonderzahlungen sind mit 17,07 % SV und 6 % Lohnsteuer nach dem 620-€-Freibetrag angesetzt (der Freibetrag steht nur bei der ersten Sonderzahlung des Jahres zu), die Urlaubsersatzleistung zu 6/7 wie laufender Bezug und zu 1/7 wie Sonderzahlung. '
+      + 'Für kürzere Zeiträume oder geringfügige Beschäftigung gilt das nicht. Die tatsächliche Abrechnung kann je nach Lohnverrechnung abweichen und ersetzt diese Schätzung nicht.';
   }
-  var NETTO_ANNAHMEN = 'Das ist eine grobe Schätzung für ein durchgehend beschäftigtes Monat als Angestellte/r 2026, abgerundet auf volle 10 €: Sozialversicherung 18,07 % (in Wien 18,32 %; bei kleinen Einkommen niedriger) und Lohnsteuer nach Tarif 2026 mit Verkehrsabsetzbetrag, '
-    + 'ohne Diäten, Pendlerpauschale, Familienbonus, Alleinverdienerabsetzbetrag und Gewerkschaftsbeitrag. '
-    + 'Sonderzahlungen sind mit 17,07 % SV und 6 % Lohnsteuer angesetzt, die Urlaubsersatzleistung zu 6/7 wie laufender Bezug und zu 1/7 wie Sonderzahlung. '
-    + 'Für kürzere Zeiträume oder geringfügige Beschäftigung gilt das nicht. Die tatsächliche Abrechnung kann je nach Lohnverrechnung abweichen und ersetzt diese Schätzung nicht.';
 
   /* ---------- Übersicht + Tagesgagen-Abschnitte ---------- */
   function n2(x) { return '€\u00a0' + GR.r2(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -572,7 +586,7 @@ var GR = (function () {
     var M = 4.33, F = GR.F;
     var laufend = (P / F) * M;           // Wochengage inkl. Überstundenpauschale, ohne SZ/UEL
     var sz  = o.uzwr * M, uel = o.uel * M;
-    var nL = nettoMonat(laufend), nI = nettoMonat(laufend + uel * 6 / 7) + (sz + uel / 7) * SZ_NETTO;
+    var nL = nettoMonat(laufend), nI = nettoMonat(laufend + uel * 6 / 7) + szNetto(sz + uel / 7);
     var h = '<h2>Netto-Schätzung pro Monat</h2><div class="gr-grid">'
       + box('Schätzung netto ohne Sonderzahlungen/UEL', '', ca(nL), 'Das solltest du bei laufender Auszahlung am Monatsende etwa auf dem Konto haben (Basis: brutto ' + fmt(laufend) + ').', 'netto')
       + box('Schätzung netto inkl. Sonderzahlungen/UEL', '', ca(nI), 'Nur, wenn Sonderzahlungen und Urlaubsersatzleistung laufend mitbezahlt werden (Basis: brutto ' + fmt(laufend + sz + uel) + ').', 'netto')
@@ -580,7 +594,7 @@ var GR = (function () {
       + '<p class="gr-fussnote" style="margin-top:8px">Laut KV werden Sonderzahlungen und Urlaubsersatzleistung am Ende des Dienstvertrags ausbezahlt (§12 Abs. 3). '
       + 'Nach dem KV-Text wird daher laufend der Betrag ohne SZ/UEL ausbezahlt, sofern nichts anderes vereinbart ist. '
       + 'Gerechnet ist ein durchschnittlicher Monat mit 4,33 Wochen und ohne Feiertage. Überstunden, Zuschläge und Mehrleistungen kommen zusätzlich dazu, soweit sie nicht in der Pauschale enthalten sind.</p>'
-      + '<p class="gr-fussnote" style="margin-top:6px">' + NETTO_ANNAHMEN + nettoJahrZusatz() + '</p>';
+      + '<p class="gr-fussnote" style="margin-top:6px">' + nettoAnnahmen() + '</p>';
     $('gr-monat').innerHTML = h;
   }
 
