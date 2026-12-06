@@ -78,16 +78,17 @@
   table.gr-uebersicht thead th:first-child { width: 40%; }
   table.gr-uebersicht tbody th { text-align: left; font-weight: 600; font-size: .8rem; background: #fff; line-height: 1.3; }
   table.gr-uebersicht tbody th small { display: block; font-weight: 400; color: var(--grau); font-size: .68rem; line-height: 1.25; margin-top: 2px; }
-  table.gr-uebersicht td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.gr-uebersicht td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
   table.gr-uebersicht tr.ov-trenn th, table.gr-uebersicht tr.ov-trenn td { border-top: 2px solid var(--grau); }
-  table.gr-uebersicht td.ov-leer { color: var(--grau); text-align: center; }
+  table.gr-uebersicht td.ov-leer { color: var(--grau); text-align: center; font-weight: 400; }
   @media (max-width: 520px) {
-    table.gr-uebersicht th, table.gr-uebersicht td { padding: 6px 4px; font-size: .76rem; }
+    table.gr-uebersicht th, table.gr-uebersicht td { padding: 6px 3px; font-size: .76rem; }
+    table.gr-uebersicht td { font-size: .7rem; }
     table.gr-uebersicht thead th { font-size: .72rem; }
     table.gr-uebersicht thead th small { font-size: .64rem; }
     table.gr-uebersicht tbody th { font-size: .72rem; }
     table.gr-uebersicht tbody th small { font-size: .6rem; }
-    table.gr-uebersicht thead th:first-child { width: 42%; }
+    table.gr-uebersicht thead th:first-child { width: 37%; }
   }
   .gr-wert.netto { background: #eef7f0; border-color: var(--minbord); font-weight: 600; }
 </style>
@@ -481,31 +482,15 @@ var GR = (function () {
     return b - sv - lst;
   }
   var SZ_NETTO = (1 - 0.1707) * 0.94;                               // Sonderzahlung: SV 17,07 %, dann 6 % Lohnsteuer (ohne 620-€-Freibetrag)
-  /* Kurzes Engagement (n Tage im Monat, Schlussabrechnung): SV-Höchstgrundlage 231 €/Tag, AV-Beitrag entfällt bei so kleinen Beträgen
-   * (SV 15,12 %, auf Sonderzahlungen 14,12 %); Lohnsteuer wie ein Monatsbezug, kein Hochrechnen auf 30 Tage.
-   * UEL: 6/7 laufender Bezug, 1/7 Sonderzahlung. Rückgabe: Netto je Tag. */
-  function nettoKurz(L, T, n, mitSZ) {
-    var uel = mitSZ ? 0.1041 * (T + T / 6) * n : 0;
-    var lfd = L * n + uel * 6 / 7;
-    var sv  = Math.min(lfd, 231 * n) * 0.1512;
-    var lst = Math.max(0, (einkommensteuer(Math.max(0, (lfd - sv) * 12 - 132)) - 496) / 12);
-    var net = lfd - sv - lst;
-    if (mitSZ) {
-      var szb = (T / 6) * n + uel / 7;
-      var svz = szb * 0.1412;
-      net += szb - svz - 0.06 * Math.max(0, szb - svz - 620);
-    }
-    return net / n;
-  }
   var fmtE = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  function ca(x) { return 'ca. ' + fmtE.format(Math.round(x)); }
-  var NETTO_ANNAHMEN = 'Netto = Schätzung für Angestellte/n 2026: Sozialversicherung 18,07 % (in Wien 18,32 %; bei kleinen Einkommen niedriger) und Lohnsteuer nach Tarif 2026 mit Verkehrsabsetzbetrag, '
+  function ca(x) { return 'ca. ' + fmtE.format(Math.floor(x / 10) * 10); }   // Schätzung, abgerundet auf volle 10 €
+  var NETTO_ANNAHMEN = 'Das ist eine grobe Schätzung für ein durchgehend beschäftigtes Monat als Angestellte/r 2026, abgerundet auf volle 10 €: Sozialversicherung 18,07 % (in Wien 18,32 %; bei kleinen Einkommen niedriger) und Lohnsteuer nach Tarif 2026 mit Verkehrsabsetzbetrag, '
     + 'ohne Diäten, Pendlerpauschale, Familienbonus, Alleinverdienerabsetzbetrag und Gewerkschaftsbeitrag. '
     + 'Sonderzahlungen sind mit 17,07 % SV und 6 % Lohnsteuer angesetzt, die Urlaubsersatzleistung zu 6/7 wie laufender Bezug und zu 1/7 wie Sonderzahlung. '
-    + 'Die tatsächliche Abrechnung kann je nach Lohnverrechnung abweichen. Zu viel bezahlte Lohnsteuer bekommst du ggf. über die Arbeitnehmerveranlagung zurück. Die Schätzung ersetzt keine Lohnabrechnung.';
+    + 'Für kürzere Zeiträume oder geringfügige Beschäftigung gilt das nicht. Die tatsächliche Abrechnung kann je nach Lohnverrechnung abweichen und ersetzt diese Schätzung nicht.';
 
   /* ---------- Übersicht + Tagesgagen-Abschnitte ---------- */
-  function n2(x) { return GR.r2(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function n2(x) { return '€\u00a0' + GR.r2(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
   function box(label, id, val, note, cls) {
     return '<div><span class="gr-label">' + label + '</span><div class="gr-wert' + (cls ? ' ' + cls : '') + '">' + val + '</div>'
@@ -570,18 +555,13 @@ var GR = (function () {
     var laufend = (P / F) * M;           // Wochengage inkl. Überstundenpauschale, ohne SZ/UEL
     var sz  = o.uzwr * M, uel = o.uel * M;
     var nL = nettoMonat(laufend), nI = nettoMonat(laufend + uel * 6 / 7) + (sz + uel / 7) * SZ_NETTO;
-    var h = '<h2>Was du pro Monat bekommst (Richtwert)</h2><div class="gr-grid">'
-      + box('Pro Monat brutto, ohne aliquote SZ/UEL', '', fmt(laufend), 'Laufende Gage inkl. Überstundenpauschale: Wochengage × 1,385 × 4,33')
-      + box('Pro Monat netto, ohne aliquote SZ/UEL', '', ca(nL), 'So viel solltest du bei laufender Auszahlung etwa auf dem Konto sehen', 'netto')
-      + box('Pro Woche netto, ohne aliquote SZ/UEL', '', ca(nL / M), 'Monatsnetto ÷ 4,33, falls wöchentlich ausbezahlt wird', 'netto')
-      + box('Pro Monat brutto, inkl. aliquoter SZ/UEL', '', fmt(laufend + sz + uel), 'Gesamte Pauschalgage × 4,33, wenn Sonderzahlungen und UEL laufend mitbezahlt werden')
-      + box('Pro Monat netto, inkl. aliquoter SZ/UEL', '', ca(nI), 'nur zutreffend, wenn SZ/UEL laufend mitbezahlt werden', 'netto')
-      + box('davon aliquote SZ + UEL brutto', '', fmt(sz + uel), 'Sonderzahlungen ' + fmt(sz) + ' (1/6, §12 Abs. 3) + Urlaubsersatzleistung ' + fmt(uel) + ' (10,41 %, §16 Abs. 1)')
+    var h = '<h2>Netto-Schätzung pro Monat</h2><div class="gr-grid">'
+      + box('Schätzung netto ohne Sonderzahlungen/UEL', '', ca(nL), 'Das solltest du bei laufender Auszahlung am Monatsende etwa auf dem Konto haben (Basis: brutto ' + fmt(laufend) + ').', 'netto')
+      + box('Schätzung netto inkl. Sonderzahlungen/UEL', '', ca(nI), 'Nur, wenn Sonderzahlungen und Urlaubsersatzleistung laufend mitbezahlt werden (Basis: brutto ' + fmt(laufend + sz + uel) + ').', 'netto')
       + '</div>'
-      + '<p class="gr-fussnote" style="margin-top:8px">Laut KV werden Sonderzahlungen und Urlaubsersatzleistung am Ende des Dienstvertrags ausbezahlt (§12 Abs. 3) und sind in der Abrechnung gesondert auszuweisen (§16). '
-      + 'Nach dem KV-Text wird daher laufend der Betrag <em>ohne aliquote SZ/UEL</em> ausbezahlt, sofern nichts anderes vereinbart ist. '
-      + 'Gerechnet ist ein durchschnittlicher Monat mit 4,33 Wochen und ohne Feiertage (dieser Faktor kommt auch im KV vor, §8 Abs. 3d und §10 Abs. 6). '
-      + 'Überstunden, Zuschläge und Mehrleistungen kommen zusätzlich dazu, soweit sie nicht in der Pauschale enthalten sind.</p>'
+      + '<p class="gr-fussnote" style="margin-top:8px">Laut KV werden Sonderzahlungen und Urlaubsersatzleistung am Ende des Dienstvertrags ausbezahlt (§12 Abs. 3). '
+      + 'Nach dem KV-Text wird daher laufend der Betrag ohne SZ/UEL ausbezahlt, sofern nichts anderes vereinbart ist. '
+      + 'Gerechnet ist ein durchschnittlicher Monat mit 4,33 Wochen und ohne Feiertage. Überstunden, Zuschläge und Mehrleistungen kommen zusätzlich dazu, soweit sie nicht in der Pauschale enthalten sind.</p>'
       + '<p class="gr-fussnote" style="margin-top:6px">' + NETTO_ANNAHMEN + '</p>';
     $('gr-monat').innerHTML = h;
   }
@@ -624,16 +604,6 @@ var GR = (function () {
       + '<tr><td>10 Stunden (8h + 2×50% ÜH)</td><td>' + fmt(T * F + T * 0.375) + '</td><td>' + fmt(T * 1.375) + '</td></tr>'
       + '<tr><td>12 Stunden (8h + 2×50% + 2×100% ÜH)</td><td>' + fmt(T * F + T * 0.875) + '</td><td>' + fmt(T * 1.875) + '</td></tr>'
       + '</tbody></table>';
-    var nTage = k === 4 ? 1 : 3;
-    h += '<p class="gr-h3" style="font-size:1rem;margin-top:18px">Netto je Arbeitstag, ca. (' + kurz + ')</p>'
-      + '<table class="gr-tage"><thead><tr><th></th><th>Ohne SZ/UEL</th><th>Inkl. SZ/UEL</th></tr></thead><tbody>'
-      + [['8 Stunden', 1], ['10 Stunden', 1.375], ['12 Stunden', 1.875]].map(function (r) {
-          return '<tr><td>' + r[0] + '</td><td>' + ca(nettoKurz(T * r[1], T, nTage, false)) + '</td><td>' + ca(nettoKurz(T * r[1], T, nTage, true)) + '</td></tr>';
-        }).join('')
-      + '</tbody></table>'
-      + '<p class="gr-fussnote" style="margin-top:6px">Netto je Arbeitstag bei ' + (k === 4 ? 'einem einzelnen Arbeitstag' : 'beispielhaft 3 Arbeitstagen im Monat beim selben Dienstgeber')
-      + '. Bei kurzen Engagements wird nur wenig Lohnsteuer fällig, weil der Betrag wie ein kleiner Monatsbezug versteuert wird; bei mehr Arbeitstagen im selben Monat steigt sie. '
-      + 'Sonderzahlungen und UEL werden mit der Schlussabrechnung ausbezahlt, der Kontoeingang entspricht dann eher der Spalte „Inkl. SZ/UEL“. ' + NETTO_ANNAHMEN + '</p>';
     $('gr-tag' + k).innerHTML = h;
   }
 
