@@ -482,9 +482,9 @@ var GR = (function () {
    * Quellen 2026: BMF, WKO; 2027: BGBl. II Nr. 260/2026 (Inflationsanpassungsverordnung 2027), voraussichtliche SV-Werte 2027. */
   var NETTO_PAR = {
     2026: { steuer: [[13539, 0], [21992, 0.2], [36458, 0.3], [70365, 0.4], [104859, 0.48], [1000000, 0.5], [Infinity, 0.55]],
-            vab: 496, hbg: 6930, av: [2225, 2427, 2630] },
+            vab: 496, hbg: 6930, av: [[2225, 0.0295], [2427, 0.0195], [2630, 0.0095]] },
     2027: { steuer: [[13846, 0], [22491, 0.2], [37285, 0.3], [71960, 0.4], [107236, 0.48], [1000000, 0.5], [Infinity, 0.55]],
-            vab: 508, hbg: 7410, av: [2327, 2539, 2751] }
+            vab: 508, hbg: 7410, av: [[2327, 0.0195], [2539, 0.0095]] }   // neu begründete Dienstverhältnisse ab 1.1.2027 (Budgetbegleitgesetz 2027/28): AlV 1,00 % / 2,00 % / 2,95 %
   };
   function nettoPar() { return NETTO_PAR[Number($('gr-jahr').value) === 3 ? 2027 : 2026]; }
   function einkommensteuer(j) {
@@ -497,7 +497,8 @@ var GR = (function () {
   }
   function nettoMonat(b) {                 // laufender Bezug, Monat
     var P = nettoPar();
-    var red = b <= P.av[0] ? 0.0295 : b <= P.av[1] ? 0.0195 : b <= P.av[2] ? 0.0095 : 0;
+    var red = 0;
+    for (var i = 0; i < P.av.length; i++) { if (b <= P.av[i][0]) { red = P.av[i][1]; break; } }
     var sv  = Math.min(b, P.hbg) * (0.1807 - red);
     var jahr = Math.max(0, (b - sv) * 12 - 132);
     var lst = Math.max(0, (einkommensteuer(jahr) - P.vab) / 12);
@@ -512,10 +513,10 @@ var GR = (function () {
   function nettoAnnahmen() {
     var j27 = Number($('gr-jahr').value) === 3;
     return 'Das ist eine grobe Schätzung für ein durchgehend beschäftigtes Monat als Angestellte/r, abgerundet auf volle 10 €. '
-      + (j27 ? 'Rechenbasis ist 2027: Steuertarif und Verkehrsabsetzbetrag nach der Inflationsanpassungsverordnung 2027, Höchstbeitragsgrundlage 7.410 € und AlV-Staffelung 2027 (voraussichtliche SV-Werte; die SV-Beitragssätze sind als unverändert angenommen). '
+      + (j27 ? 'Rechenbasis ist 2027: Steuertarif und Verkehrsabsetzbetrag nach der Inflationsanpassungsverordnung 2027, Höchstbeitragsgrundlage 7.410 € und AlV-Staffelung für neu begründete Dienstverhältnisse 2027 (AlV bis 2.327 € brutto 1 %, bis 2.539 € 2 %, darüber 2,95 %; Budgetbegleitgesetz 2027/28; die übrigen SV-Beitragssätze sind als unverändert angenommen). '
              : 'Rechenbasis sind die Werte 2026 (auch bei älteren Tabellen). ')
       + 'Gerechnet wird für laufende Monatsbruttogagen oberhalb der Geringfügigkeitsgrenze (551,10 €) bis zur Höchstbeitragsgrundlage ' + (j27 ? '7.410 €' : '6.930 €') + '; darüber ist die Sozialversicherung gedeckelt und die Schätzung wird ungenauer. '
-      + 'Sozialversicherung 18,07 % (in Wien 18,32 %; bis ' + fmtE.format(nettoPar().av[2]) + ' brutto niedriger wegen der AlV-Staffelung) und Lohnsteuer nach Tarif mit Verkehrsabsetzbetrag, '
+      + 'Sozialversicherung 18,07 % (in Wien 18,32 %; bis ' + fmtE.format(nettoPar().av[nettoPar().av.length - 1][0]) + ' brutto niedriger wegen der AlV-Staffelung) und Lohnsteuer nach Tarif mit Verkehrsabsetzbetrag, '
       + 'ohne Diäten, Pendlerpauschale, Familienbonus, Alleinverdienerabsetzbetrag und Gewerkschaftsbeitrag; bei kleinen Jahreseinkommen kommen Rückerstattungen erst mit der Arbeitnehmerveranlagung dazu. '
       + 'Sonderzahlungen sind mit 17,07 % SV und 6 % Lohnsteuer nach dem 620-€-Freibetrag angesetzt (der Freibetrag steht nur bei der ersten Sonderzahlung des Jahres zu), die Urlaubsersatzleistung zu 6/7 wie laufender Bezug und zu 1/7 wie Sonderzahlung. '
       + 'Für kürzere Zeiträume oder geringfügige Beschäftigung gilt das nicht. Die tatsächliche Abrechnung kann je nach Lohnverrechnung abweichen und ersetzt diese Schätzung nicht.';
