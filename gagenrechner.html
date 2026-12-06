@@ -230,6 +230,7 @@
 
     <div id="gr-tag4"></div>
     <div id="gr-tag5"></div>
+    <div id="gr-monat"></div>
 
     <p class="gr-quellen">
       <strong>Quellen &amp; Rechenweg:</strong> Kollektivvertrag Filmschaffende §§ 5, 7, 8, 9, 10, 11, 12, 16
@@ -516,6 +517,24 @@ var GR = (function () {
       + 'die Überstunde nach §9 Abs. 5 von der vereinbarten Gage (Wochengage ÷ 40 bzw. Tagesgage ÷ 8).</p>' : '';
   }
 
+
+  function renderMonat(o, P) {
+    var M = 4.33, F = GR.F;
+    var laufend = (P / F) * M;           // Wochengage inkl. Überstundenpauschale, ohne SZ/UEL
+    var sz  = o.uzwr * M, uel = o.uel * M;
+    var h = '<h2>Was du pro Monat bekommst (Richtwert, brutto)</h2><div class="gr-grid">'
+      + box('Pro Monat ohne aliquote SZ/UEL', '', fmt(laufend), 'Laufende Gage inkl. Überstundenpauschale: Wochengage × 1,385 × 4,33')
+      + box('Pro Monat inkl. aliquoter SZ/UEL', '', fmt(laufend + sz + uel), 'Gesamte Pauschalgage × 4,33, wenn Sonderzahlungen und UEL laufend mitbezahlt werden')
+      + box('davon aliquote Sonderzahlungen', '', fmt(sz), 'Urlaubszuschuss + Weihnachtsremuneration (1/6, §12 Abs. 3)')
+      + box('davon aliquote Urlaubsersatzleistung', '', fmt(uel), '10,41 % (§16 Abs. 1)')
+      + '</div>'
+      + '<p class="gr-fussnote" style="margin-top:8px">Laut KV werden Sonderzahlungen und Urlaubsersatzleistung am Ende des Dienstvertrags ausbezahlt (§12 Abs. 3) und sind in der Abrechnung gesondert auszuweisen (§16). '
+      + 'Nach dem KV-Text wird daher laufend der Betrag <em>ohne aliquote SZ/UEL</em> ausbezahlt, sofern nichts anderes vereinbart ist. '
+      + 'Ein Monat wird hier mit 4,33 Wochen gerechnet (dieser Faktor kommt auch im KV vor, §8 Abs. 3d und §10 Abs. 6). Die tatsächliche Abrechnung hängt vom Leistungszeitraum ab. '
+      + 'Alle Beträge sind brutto, also vor Lohnsteuer und Sozialversicherung &ndash; keine Nettoauszahlung. Überstunden, Zuschläge und Mehrleistungen kommen zusätzlich dazu, soweit sie nicht in der Pauschale enthalten sind.</p>';
+    $('gr-monat').innerHTML = h;
+  }
+
   function renderTag(k, o, minW, P) {
     var w = werte(o, minW, P, k), F = GR.F, T = w.exkl;
     var titel = k === 4 ? 'Einzeltag (1/4 der Wochengage)' : 'Mehrere Tage, weniger als 1 Woche (1/5 der Wochengage)';
@@ -541,6 +560,14 @@ var GR = (function () {
       + box('Feiertags- und Sonntagszuschlag', '', fmt(w.ft), '§10 Abs. 2: 100 % der Tagesgage (' + kurz + (w.mind ? ' der Mindestwochengage' : ' der vereinbarten Wochengrundgage') + ')')
       + '</div>' + nachtHinweis(w);
     h += '<h2>Tagesgage nach Arbeitsdauer (' + kurz + ')</h2>'
+      + '<p class="gr-fussnote" style="margin-bottom:6px">'
+      + (k === 4 ? 'Gilt für einen einzelnen Arbeitstag (§8 Abs. 3a). ' : 'Gilt, wenn du für mehr als einen Tag, aber weniger als 5 Tage engagiert bist (§8 Abs. 3a). Die Beträge gelten je Arbeitstag. ')
+      + 'Die Tabelle zeigt, was für einen Arbeitstag je nach Länge zu bezahlen ist: '
+      + '<strong>8 Stunden</strong> = Tagesgage; '
+      + '<strong>10 Stunden</strong> = Tagesgage + 2 Überstunden mit 50 % Zuschlag; '
+      + '<strong>12 Stunden</strong> = Tagesgage + 2 Überstunden mit 50 % Zuschlag + 2 Überstunden mit 100 % Zuschlag (Stundenlohn = Tagesgage ÷ 8, §9 Abs. 5). '
+      + '<em>Exkl. SZ/UEL</em> ist die reine Gage, <em>Inkl. SZ/UEL</em> enthält zusätzlich die anteiligen Sonderzahlungen und die Urlaubsersatzleistung. '
+      + 'Die Überstunden sind dabei nicht Teil der Sonderzahlungen.</p>'
       + '<table class="gr-tage"><thead><tr><th></th><th>Inkl. SZ/UEL</th><th>Exkl. SZ/UEL</th></tr></thead><tbody>'
       + '<tr><td>8 Stunden &ndash; Basis</td><td>' + fmt(T * F) + '</td><td>' + fmt(T) + '</td></tr>'
       + '<tr><td>10 Stunden (8h + 2×50% ÜH)</td><td>' + fmt(T * F + T * 0.375) + '</td><td>' + fmt(T * 1.375) + '</td></tr>'
@@ -653,6 +680,7 @@ var GR = (function () {
     renderUebersicht(o, minW, P);
     renderTag(4, o, minW, P);
     renderTag(5, o, minW, P);
+    renderMonat(o, P);
 
     // §10/§11 Zuschläge: Stundenlohn aus Mindestgagentarif (Abs. 6); ohne Mindesttarif: vereinbarte Gage
     var basis = (minW && minW > 0) ? 'mindest' : 'vereinbart';
