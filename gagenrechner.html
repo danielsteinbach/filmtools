@@ -69,6 +69,26 @@
     font-size: .95rem; margin-top: 8px;
   }
   .gr-placeholder strong { display: block; font-size: 1.1rem; margin-bottom: 6px; color: var(--dunkel); }
+
+  /* Übersichtstabelle (mobil lesbar) */
+  table.gr-uebersicht { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; }
+  table.gr-uebersicht th, table.gr-uebersicht td { border: 1px solid var(--rand); padding: 8px 8px; font-size: .88rem; vertical-align: middle; }
+  table.gr-uebersicht thead th { background: #f2f2f2; text-align: center; font-size: .82rem; line-height: 1.25; }
+  table.gr-uebersicht thead th small { display: block; font-weight: 400; color: var(--grau); font-size: .72rem; }
+  table.gr-uebersicht thead th:first-child { width: 34%; }
+  table.gr-uebersicht tbody th { text-align: left; font-weight: 600; font-size: .8rem; background: #fff; line-height: 1.3; }
+  table.gr-uebersicht tbody th small { display: block; font-weight: 400; color: var(--grau); font-size: .7rem; }
+  table.gr-uebersicht td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.gr-uebersicht tr.ov-trenn th, table.gr-uebersicht tr.ov-trenn td { border-top: 2px solid var(--grau); }
+  table.gr-uebersicht td.ov-leer { color: var(--grau); text-align: center; }
+  @media (max-width: 520px) {
+    table.gr-uebersicht th, table.gr-uebersicht td { padding: 6px 4px; font-size: .76rem; }
+    table.gr-uebersicht thead th { font-size: .72rem; }
+    table.gr-uebersicht thead th small { font-size: .64rem; }
+    table.gr-uebersicht tbody th { font-size: .72rem; }
+    table.gr-uebersicht tbody th small { font-size: .62rem; }
+    table.gr-uebersicht thead th:first-child { width: 31%; }
+  }
 </style>
 </head>
 <body>
@@ -111,6 +131,10 @@
   <div id="gr-ergebnis" style="display:none">
 
     <div class="gr-status" id="w-status" role="status" aria-live="polite" style="margin-top:18px"></div>
+
+    <h2>Übersicht</h2>
+    <p class="gr-fussnote" style="margin-bottom:4px">Alle Beträge in Euro. Ausführliche Aufstellung je Gageart weiter unten.</p>
+    <div id="gr-uebersicht"></div>
 
     <h2>Bestandteile deiner Wochenpauschalgage</h2>
     <div class="gr-grid">
@@ -180,6 +204,7 @@
       </div>
     </div>
 
+    <div id="fn-ust-nacht"></div>
     <div class="gr-grid">
       <div>
         <span class="gr-label">50 % Nachtarbeitszuschlag (Normalarbeitszeit)</span>
@@ -203,42 +228,8 @@
       </div>
     </div>
 
-    <h2>Tagesgagen</h2>
-    <p class="gr-fussnote rot">Tagesgagen werden anders berechnet als die §7-Pauschalgage.
-    Basis: 8h Normalarbeitszeit + Überstunden nach §9. Die Überstunden sind bei den
-    Tagesgagen inkl. SZ nicht Bestandteil der Sonderzahlungen.</p>
-    <p class="gr-fussnote" style="margin-bottom:8px">
-      <strong>Stundenlohn für Überstunden nach §9 Abs. 5:</strong>
-      Bei Tagesverträgen (1/4-Gage, Einzeldrehtag) gilt Tagesgage ÷ 8 = T/8.
-      Bei Mehrtagsverträgen (1/5-Gage) gilt Wochengage ÷ 40 = W/40 —
-      da T = W/5 ist T/8 = W/40, beide Formeln sind hier identisch.
-    </p>
-    <div class="gr-grid">
-      <div>
-        <div class="gr-h3">1/4 der Wochengage</div>
-        <p class="gr-fussnote">Ein einzelner Tag</p>
-        <table class="gr-tage">
-          <thead><tr><th></th><th>Inkl. SZ/UEL</th><th>Exkl. SZ/UEL</th></tr></thead>
-          <tbody>
-            <tr><td>8 Stunden &ndash; Basis</td><td id="t4i8">&ndash;</td><td id="t4e8">&ndash;</td></tr>
-            <tr><td>10 Stunden (8h + 2×50% ÜH)</td><td id="t4i10">&ndash;</td><td id="t4e10">&ndash;</td></tr>
-            <tr><td>12 Stunden (8h + 2×50% + 2×100% ÜH)</td><td id="t4i12">&ndash;</td><td id="t4e12">&ndash;</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div>
-        <div class="gr-h3">1/5 der Wochengage</div>
-        <p class="gr-fussnote">Mehr als ein Tag, weniger als eine Woche</p>
-        <table class="gr-tage">
-          <thead><tr><th></th><th>Inkl. SZ/UEL</th><th>Exkl. SZ/UEL</th></tr></thead>
-          <tbody>
-            <tr><td>8 Stunden &ndash; Basis</td><td id="t5i8">&ndash;</td><td id="t5e8">&ndash;</td></tr>
-            <tr><td>10 Stunden (8h + 2×50% ÜH)</td><td id="t5i10">&ndash;</td><td id="t5e10">&ndash;</td></tr>
-            <tr><td>12 Stunden (8h + 2×50% + 2×100% ÜH)</td><td id="t5i12">&ndash;</td><td id="t5e12">&ndash;</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <div id="gr-tag4"></div>
+    <div id="gr-tag5"></div>
 
     <p class="gr-quellen">
       <strong>Quellen &amp; Rechenweg:</strong> Kollektivvertrag Filmschaffende §§ 5, 7, 8, 9, 10, 11, 12, 16
@@ -246,7 +237,7 @@
       Alle Berechnungen mit voller Präzision (keine Kaskadenrundung); gerundet wird nur die Anzeige.
       Mindestgagen-Vergleich centgerundet. Die Zuschläge nach §10/§11 werden vom Stundenlohn des Mindestgagentarifs
       gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6 und §11 Abs. 6); bei Berufsgruppen ohne Mindestgagentarif
-      wird die vereinbarte Gage herangezogen. Die Tageszuschläge (§10 Abs. 2 und 5) beruhen auf der Tagesgage (Wochengage ÷ 5).
+      wird die vereinbarte Gage herangezogen. Die Tageszuschläge (§10 Abs. 2 und 5) beruhen auf der Tagesgage: bei der Wochenpauschale 1/5, beim Einzeltag 1/4 der Wochengage (§8 Abs. 3a).
       Ohne Gewähr; maßgeblich ist der Kollektivvertrag.
     </p>
   </div><!-- /gr-ergebnis -->
@@ -366,10 +357,10 @@ var GR = (function () {
   }
 
   /* §10/§11 Abs. 6: Stundenlohn = Mindestgagentarif × 4,33 ÷ 173 */
-  function calcMindestZuschlaege(minW) {
+  function calcMindestZuschlaege(minW, frac) {
     if (!minW || minW === 0) return null;
     var std = minW * 4.33 / 173;
-    var tg  = minW / 5;
+    var tg  = minW / (frac || 5);
     return { nacht50: std * 0.5, sa100: std, saso: tg * 0.25, feiertag: tg };
   }
 
@@ -463,6 +454,100 @@ var GR = (function () {
   var pctF = new Intl.NumberFormat('de-AT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   function $(id) { return document.getElementById(id); }
   function fmt(x) { return eur.format(GR.r2(x)); }
+
+
+  /* ---------- Übersicht + Tagesgagen-Abschnitte ---------- */
+  function n2(x) { return GR.r2(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  function box(label, id, val, note) {
+    return '<div><span class="gr-label">' + label + '</span><div class="gr-wert">' + val + '</div>'
+      + (note ? '<p class="gr-fussnote">' + note + '</p>' : '') + '</div>';
+  }
+
+  function werte(o, minW, P, k) {
+    // k = null (Woche), 4 (Einzeltag), 5 (2–4 Tage)
+    var mind = !!(minW && minW > 0);
+    var W = o.grundgage, F = GR.F;
+    var T = k ? W / k : W;
+    var tgBasis = k ? k : 5;
+    var stdOT = k ? T / 8 : W / 40;                      // §9 Abs. 5
+    var mz = mind ? GR.calcMindestZuschlaege(minW, tgBasis) : null;
+    var stdZ = mind ? mz.sa100 : stdOT;                   // §10/§11 Abs. 6 (sonst vereinbarte Gage)
+    return {
+      exkl: T, inkl: k ? T * F : P,
+      min: mind ? (k ? minW / k : minW) : null,
+      stdOT: stdOT, ue50: stdOT * 0.5, ue100: stdOT,
+      nacht: stdZ * 0.5, sa: stdZ,
+      ft: mind ? mz.feiertag : T / (k ? 1 : 5),
+      saso: k ? null : (mind ? mz.saso : W / 5 * 0.25),
+      mind: mind
+    };
+  }
+
+  function renderUebersicht(o, minW, P) {
+    var c = [werte(o, minW, P, null), werte(o, minW, P, 4), werte(o, minW, P, 5)];
+    function row(label, sub, f, cls) {
+      var h = '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</th>';
+      c.forEach(function (w, i) {
+        var v = f(w, i);
+        h += (v === null || v === undefined) ? '<td class="ov-leer">&ndash;</td>' : '<td>' + (typeof v === 'number' ? n2(v) : v) + '</td>';
+      });
+      return h + '</tr>';
+    }
+    var t = '<table class="gr-uebersicht"><thead><tr><th></th>'
+      + '<th>Woche<small>Pauschale</small></th><th>Tag 1/4<small>Einzeltag</small></th><th>Tag 1/5<small>2&ndash;4 Tage</small></th></tr></thead><tbody>';
+    t += row('Gage exkl. SZ/UEL', 'Woche 40 h, Tag 8 h', function (w) { return w.exkl; });
+    t += row('Gage inkl. SZ/UEL', 'Woche inkl. ÜSt-Pauschale', function (w) { return w.inkl; });
+    t += row('KV-Mindestgage', 'exkl. SZ/UEL', function (w) { return w.mind ? w.min : 'frei'; });
+    t += row('Stundenlohn', '§9 Abs. 5', function (w) { return w.stdOT; }, 'ov-trenn');
+    t += row('Überstunde 50&nbsp;%', 'Zuschlag je Std.', function (w) { return w.ue50; });
+    t += row('Überstunde 100&nbsp;%', 'Zuschlag je Std.', function (w) { return w.ue100; });
+    t += row('Nacht 50&nbsp;%', '§11 Abs. 2, je Std.', function (w) { return w.nacht; });
+    t += row('Samstag 100&nbsp;%', '§10 Abs. 1, je Std.', function (w) { return w.sa; });
+    t += row('Sonn-/Feiertag 100&nbsp;%', '§10 Abs. 2, Tagesgage', function (w) { return w.ft; });
+    t += row('Verschiebung 25&nbsp;%', '§10 Abs. 5, Tagesgage', function (w) { return w.saso; });
+    t += '</tbody></table>';
+    $('gr-uebersicht').innerHTML = t;
+  }
+
+  function nachtHinweis(w) {
+    return w.mind ? '<p class="gr-fussnote" style="margin-top:8px">Hinweis: Der 50-%-Nachtzuschlag kann um wenige Cent vom 50-%-Überstundenzuschlag abweichen. '
+      + 'Der Nachtzuschlag wird nach §11 Abs. 6 vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173), '
+      + 'die Überstunde nach §9 Abs. 5 von der vereinbarten Gage (Wochengage ÷ 40 bzw. Tagesgage ÷ 8).</p>' : '';
+  }
+
+  function renderTag(k, o, minW, P) {
+    var w = werte(o, minW, P, k), F = GR.F, T = w.exkl;
+    var titel = k === 4 ? 'Einzeltag (1/4 der Wochengage)' : 'Mehrere Tage, weniger als 1 Woche (1/5 der Wochengage)';
+    var kurz = k === 4 ? '1/4' : '1/5';
+    var h = '<h2>Tagesgage ' + titel + '</h2>';
+    if (k === 4) {
+      h += '<p class="gr-fussnote rot">Tagesgagen werden anders berechnet als die §7-Pauschalgage. Basis: 8 h Normalarbeitszeit + Überstunden nach §9. '
+        + 'Die Überstunden sind bei den Tagesgagen inkl. SZ nicht Bestandteil der Sonderzahlungen.</p>';
+    }
+    h += '<h2>Bestandteile deiner Tagesgage (' + kurz + ')</h2><div class="gr-grid">'
+      + box('Grund-Tagesgage (8 h)', '', fmt(T), kurz + ' der Wochengrundgage (§8 Abs. 3a)')
+      + box('KV-Mindest-Tagesgage', '', w.mind ? fmt(w.min) : 'freie Vereinbarung', kurz + ' der KV-Mindestwochengage')
+      + box('Sonderzahlungen + UEL', '', fmt(T * (F - 1)), '1/6 (§12 Abs. 3) + 10,41 % (§16 Abs. 1)')
+      + box('Tagesgage inkl. SZ/UEL', '', fmt(T * F), '8 Stunden')
+      + '</div>';
+    h += '<h2>Grundgagen (' + kurz + ')</h2><p class="gr-fussnote rot">Die Grundgagen dienen zur Berechnung der Zuschläge, nicht als tatsächliche Auszahlung.</p><div class="gr-grid">'
+      + box('Grund-Stundengage', '', fmt(w.stdOT), 'Tagesgage ÷ 8 (§9 Abs. 5, Tagesvertrag)') + '</div>';
+    h += '<h2>Zuschläge (' + kurz + ')</h2><div class="gr-grid">'
+      + box('50 % Überstundenzuschlag', '', fmt(w.ue50), 'Erste 2 Stunden nach der täglichen Normalarbeitszeit (§9 Abs. 4)')
+      + box('100 % Überstundenzuschlag', '', fmt(w.ue100), 'Ab der 3. Überstunde (§9 Abs. 4)')
+      + box('50 % Nachtarbeitszuschlag (Normalarbeitszeit)', '', fmt(w.nacht), '§11 Abs. 2, 22–6 Uhr' + (w.mind ? ' — Basis: Mindestgagentarif × 4,33 ÷ 173 (§11 Abs. 6)' : ''))
+      + box('100 % Samstagsarbeit (ab 5 h / ab 15 Uhr)', '', fmt(w.sa), '§10 Abs. 1' + (w.mind ? ' — Basis: Mindestgagentarif × 4,33 ÷ 173 (§10 Abs. 6)' : ''))
+      + box('Feiertags- und Sonntagszuschlag', '', fmt(w.ft), '§10 Abs. 2: 100 % der Tagesgage (' + kurz + (w.mind ? ' der Mindestwochengage' : ' der vereinbarten Wochengrundgage') + ')')
+      + '</div>' + nachtHinweis(w);
+    h += '<h2>Tagesgage nach Arbeitsdauer (' + kurz + ')</h2>'
+      + '<table class="gr-tage"><thead><tr><th></th><th>Inkl. SZ/UEL</th><th>Exkl. SZ/UEL</th></tr></thead><tbody>'
+      + '<tr><td>8 Stunden &ndash; Basis</td><td>' + fmt(T * F) + '</td><td>' + fmt(T) + '</td></tr>'
+      + '<tr><td>10 Stunden (8h + 2×50% ÜH)</td><td>' + fmt(T * F + T * 0.375) + '</td><td>' + fmt(T * 1.375) + '</td></tr>'
+      + '<tr><td>12 Stunden (8h + 2×50% + 2×100% ÜH)</td><td>' + fmt(T * F + T * 0.875) + '</td><td>' + fmt(T * 1.875) + '</td></tr>'
+      + '</tbody></table>';
+    $('gr-tag' + k).innerHTML = h;
+  }
 
   var selJahr   = $('gr-jahr');
   var selPos    = $('gr-pos');
@@ -565,13 +650,9 @@ var GR = (function () {
     $('w-z50').textContent   = fmt(o.z50);
     $('w-z100').textContent  = fmt(o.z100);
 
-    // Tagesgagen
-    [4, 5].forEach(function (frac) {
-      ['8','10','12'].forEach(function (h) {
-        $('t' + frac + 'i' + h).textContent = fmt(o.tage[frac].inkl['h' + h]);
-        $('t' + frac + 'e' + h).textContent = fmt(o.tage[frac].exkl['h' + h]);
-      });
-    });
+    renderUebersicht(o, minW, P);
+    renderTag(4, o, minW, P);
+    renderTag(5, o, minW, P);
 
     // §10/§11 Zuschläge: Stundenlohn aus Mindestgagentarif (Abs. 6); ohne Mindesttarif: vereinbarte Gage
     var basis = (minW && minW > 0) ? 'mindest' : 'vereinbart';
@@ -592,6 +673,7 @@ var GR = (function () {
       ? 'Mindestgagen-Stundenlohn (§10/§11 Abs. 6): Mindestgagentarif × 4,33 ÷ 173'
       : 'Berufsgruppe ohne Mindestgagentarif: vereinbarte Wochengrundgage ÷ 40';
     $('fn-nacht50').textContent = '§11 Abs. 2: 50 % des Stundenlohns für Nachtstunden (22–6 Uhr) in der NAZ — ' + bT;
+    $('fn-ust-nacht').innerHTML = nachtHinweis({ mind: basis === 'mindest' });
     $('fn-sa100').textContent   = '§10 Abs. 1: 100 % des Stundenlohns ab der 5. Sa-Stunde / ab 15:00 — ' + bT;
     var bTag = basis === 'mindest'
       ? 'Tagesgage = Mindest-Wochengage ÷ 5 (Abs. 6 regelt nur den Stundenlohn; die Tagesbasis ist eine Auslegung)'
