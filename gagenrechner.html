@@ -530,7 +530,7 @@ var GR = (function () {
     var t = '<table class="gr-uebersicht"><thead><tr><th></th>'
       + '<th>Woche<small>Pauschale</small></th><th>Tag 1/4<small>Einzeltag</small></th><th>Tag 1/5<small>2&ndash;4 Tage</small></th></tr></thead><tbody>';
     t += row('Gage exkl. SZ/UEL', 'Woche: 40 h, Tag: 8 h Normalarbeitszeit', function (w) { return w.exkl; });
-    t += row('Gage inkl. SZ/UEL', 'Woche: Pauschale nach § 7 KV (Überstunden bis max. 60 Std./Woche enthalten); Tag: 8 h', function (w) { return w.inkl; });
+    t += row('Gage inkl. SZ/UEL', 'nach § 7 KV, Basis 60-Stunden-Woche', function (w) { return w.inkl; });
     t += row('KV-Mindestgage', 'Tag = 1/4 bzw. 1/5 der Mindest-Wochengage, exkl. SZ/UEL', function (w) { return w.mind ? w.min : 'frei'; });
     t += row('Stundenlohn', 'für Überstunden (§9 Abs. 5): Woche, 1/5: Wochengage ÷ 40; 1/4: Tagesgage ÷ 8', function (w) { return w.stdOT; }, 'ov-trenn');
     t += row('Überstunde 50&nbsp;%', 'je Std., erste 2 Std. nach der Normalarbeitszeit (§9 Abs. 4)', function (w) { return w.ue50; });
