@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gagenrechner – Filmschaffende (KV §7)</title>
-<meta name="description" content="Prüft, ob eine Wochenpauschalgage dem Minimum des Kollektivvertrags Filmschaffende entspricht — 65 Berufsgruppen, Tarife 2024, 2025 und ab 1.7.2026.">
+<meta name="description" content="Prüft, ob eine Wochenpauschalgage dem Minimum des Kollektivvertrags Filmschaffende entspricht — 65 Berufsgruppen, Tarife 2024, 2025, ab 1.7.2026 und ab 1.1.2027.">
 <style>
   :root {
     --rot: #b00d23; --dunkel: #1a1a1a; --grau: #6e6e6e;
@@ -111,7 +111,7 @@
     <div>
       <label for="gr-jahr">Gagentabelle (Stand)</label>
       <select id="gr-jahr"></select>
-      <p class="gr-fussnote">Aktuell gültige Tabelle vorausgewählt.</p>
+      <p class="gr-fussnote" id="gr-jahr-hinweis">Neueste Tabelle (ab 1.1.2027) vorausgewählt, ältere Tabellen darunter.</p>
     </div>
     <div>
       <label for="gr-p">Wochenpauschalgage inkl. SZ/UEL</label>
@@ -236,7 +236,7 @@
 
     <p class="gr-quellen">
       <strong>Quellen &amp; Rechenweg:</strong> Kollektivvertrag Filmschaffende §§ 5, 7, 8, 9, 10, 11, 12, 16
-      (wko.at, gültig ab 1.7.2026) · Mindestgagentarife 2024/2025/ab 1.7.2026 ·
+      (wko.at, gültig ab 1.7.2026) · Mindestgagentarife 2024/2025/ab 1.7.2026/ab 1.1.2027 ·
       Alle Berechnungen mit voller Präzision (keine Kaskadenrundung); gerundet wird nur die Anzeige.
       Mindestgagen-Vergleich centgerundet. Die Zuschläge nach §10/§11 werden vom Stundenlohn des Mindestgagentarifs
       gerechnet (Mindestgagentarif × 4,33 ÷ 173, §10 Abs. 6 und §11 Abs. 6); bei Berufsgruppen ohne Mindestgagentarif
@@ -255,75 +255,75 @@ var GR = (function () {
   'use strict';
   var F  = 1.2881166;   // (1 + 1/6) × 1,1041
   var P7 = 1.385;       // §7-Faktor
-  var YEARS = ['ab 1.1.2024', 'ab 1.1.2025', 'ab 1.7.2026'];
+  var YEARS = ['ab 1.1.2024', 'ab 1.1.2025', 'ab 1.7.2026', 'ab 1.1.2027'];
 
-  // [Berufsgruppe, Wochengage 40h exkl. SZ/UEL: 2024 | 2025 | ab 1.7.2026]
+  // [Berufsgruppe, Wochengage 40h exkl. SZ/UEL: 2024 | 2025 | ab 1.7.2026 | ab 1.1.2027 (= Wert 2026 × 1,0215)]
   var POSITIONS = [
-    ["Freie Vereinbarung - nicht in den Mindestgagen geregelt", 0, 0, 0],
-    ["Regieassistenz", 1222.57, 1269.031895, 1293.778017],
-    ["Herstellungsleitung I 1)", 2017.39, 2094.046927, 2134.880842],
-    ["Herstellungsleitung II 2)", 1267.33, 1315.489044, 1341.141081],
-    ["Produktionsleitung I 1)", 1924.89, 1998.03823, 2036.999976],
-    ["Produktionsleitung II 2)", 1247.64, 1295.046077, 1320.299475],
-    ["1. Aufnahmeleitung I 1)", 1162.74, 1206.92628, 1230.461342],
-    ["1. Aufnahmeleitung II 2)", 1055.52, 1095.625538, 1116.990236],
-    ["2. Aufnahmeleitung (Set Aufnahmeleitung)", 939.85, 975.560077, 994.583498],
-    ["Musikaufnahmeleitung", 1139.37, 1182.665016, 1205.726984],
-    ["TV-Producer (freie Vereinbarung)", 0, 0, 0],
-    ["Filmgeschäftsführung", 1214.42, 1260.564958, 1285.145975],
-    ["Produktionsassistenz", 737.13, 767.13, 782.089035],
-    ["Continuity/Script (Script Supervisor)", 886.36, 920.045998, 937.986895],
-    ["Synchronregie", 1999.7, 2075.688243, 2116.164164],
-    ["Kamera I 1)", 2764.54, 2869.595802, 2925.55292],
-    ["Kamera II 2)", 2049.94, 2127.842754, 2169.335688],
-    ["Kamera III 3)", 1579.44, 1639.459249, 1671.428704],
-    ["Kamera im Verbund", 1191.04, 1236.303695, 1260.411617],
-    ["1. Kameraassistenz", 1162.74, 1206.92628, 1230.461342],
-    ["2. Kameraassistenz", 885.37, 919.01, 936.930695],
-    ["Schwenker (Operator)", 1191.04, 1236.303695, 1260.411617],
-    ["Teamassistenz (ENG-Team)", 1074.83, 1115.668508, 1137.424044],
-    ["Produktionskoordination", 864.32, 897.16, 914.65462],
-    ["Postproduktionskoordination", 1037.77, 1077.206413, 1098.211938],
-    ["Digital Image Technician (DIT)", 1037.77, 1077.206413, 1098.211938],
-    ["Data Wrangler", 728.1, 758.1, 772.88295],
-    ["Editor (Schnitt)", 1267.33, 1315.485787, 1341.137759],
-    ["Schnittassistenz", 827.2, 858.63, 875.373285],
-    ["Tonschnitt", 950.49, 986.613421, 1005.852383],
-    ["Sound Design", 1267.33, 1315.485787, 1341.137759],
-    ["Außenrequisite", 1039.19, 1078.674985, 1099.709147],
-    ["Innenrequisite", 962.78, 999.364743, 1018.852356],
-    ["Kostümbild", 1366.3, 1418.221819, 1445.877145],
-    ["Kostümbildassistenz", 947.5, 983.501844, 1002.68013],
-    ["Garderobe", 855.8, 888.32, 905.64224],
-    ["Chefmaskenbildner:in 5)", 1366.3, 1418.221819, 1445.877145],
-    ["Maskenbild, Frisur", 1267.33, 1315.485787, 1341.137759],
-    ["Garderobe-, Maskenbild- u. Requisitehilfe", 638.06, 668.06, 681.08717],
-    ["Originaltonmeister:in I", 1739.55, 1805.652811, 1840.863041],
-    ["Originaltonmeister:in II", 1409.11, 1462.66036, 1491.182237],
-    ["Tonassistenz, Videotechnik, Primärtontechnik", 1112.29, 1154.557303, 1177.071171],
-    ["Filmarchitektur (Szenenbild)", 1425.26, 1479.422507, 1508.271246],
-    ["Filmarchitektassistenz (Szenenbildassistenz)", 1069.86, 1110.519674, 1132.174807],
-    ["Bühnenmeister, Oberbeleuchter", 1130.88, 1173.852377, 1196.742498],
-    ["Bühne, Licht", 855.8, 888.32, 905.64224],
-    ["Produktionsfahrer", 550.16, 580.158336, 591.471424],
-    ["Medienfachkraft 4)", 808.56, 839.29, 855.656155],
-    ["Filmaushilfskraft", 499.99, 518.986101, 529.106329],
-    ["Werkstattprojekt (§ 19 KV)", 564.12, 594.11667, 605.701945],
-    ["Motivaufnahmeleitung", 885.2, 918.83, 936.747185],
-    ["Motivaufnahmeleitung Assistenz", 677.54, 707.541788, 721.338853],
-    ["Setassistenz", 563.58, 593.584637, 605.159537],
-    ["2. Regieassistenz", 708.33, 738.334827, 752.732356],
-    ["Mischtonmeister:in", 1665.89, 1729.191257, 1762.910487],
-    ["2. Tonassistenz", 769.93, 799.92916, 815.527779],
-    ["Requisitenfahrer:in", 646.74, 676.742558, 689.939038],
-    ["Set Requisite Assistenz", 646.74, 676.742558, 689.939038],
-    ["Set Kostüm Assistenz", 646.74, 676.742558, 689.939038],
-    ["Junior Maskenbild", 646.74, 676.742558, 689.939038],
-    ["Best Boy/Girl", 985.5, 1022.952253, 1042.899822],
-    ["Jungbeleuchter:in", 646.74, 676.742558, 689.939038],
-    ["1. Kamerabühne", 1016.3, 1054.921854, 1075.49283],
-    ["2. Kamerabühne", 862.32, 895.08, 912.53406],
-    ["Kamerabühne Helfer:in", 646.74, 676.742558, 689.939038]
+    ["Freie Vereinbarung - nicht in den Mindestgagen geregelt", 0, 0, 0, 0],
+    ["Regieassistenz", 1222.57, 1269.031895, 1293.778017, 1321.594244],
+    ["Herstellungsleitung I 1)", 2017.39, 2094.046927, 2134.880842, 2180.780780],
+    ["Herstellungsleitung II 2)", 1267.33, 1315.489044, 1341.141081, 1369.975614],
+    ["Produktionsleitung I 1)", 1924.89, 1998.03823, 2036.999976, 2080.795475],
+    ["Produktionsleitung II 2)", 1247.64, 1295.046077, 1320.299475, 1348.685914],
+    ["1. Aufnahmeleitung I 1)", 1162.74, 1206.92628, 1230.461342, 1256.916261],
+    ["1. Aufnahmeleitung II 2)", 1055.52, 1095.625538, 1116.990236, 1141.005526],
+    ["2. Aufnahmeleitung (Set Aufnahmeleitung)", 939.85, 975.560077, 994.583498, 1015.967043],
+    ["Musikaufnahmeleitung", 1139.37, 1182.665016, 1205.726984, 1231.650114],
+    ["TV-Producer (freie Vereinbarung)", 0, 0, 0, 0],
+    ["Filmgeschäftsführung", 1214.42, 1260.564958, 1285.145975, 1312.776613],
+    ["Produktionsassistenz", 737.13, 767.13, 782.089035, 798.903949],
+    ["Continuity/Script (Script Supervisor)", 886.36, 920.045998, 937.986895, 958.153613],
+    ["Synchronregie", 1999.7, 2075.688243, 2116.164164, 2161.661694],
+    ["Kamera I 1)", 2764.54, 2869.595802, 2925.55292, 2988.452308],
+    ["Kamera II 2)", 2049.94, 2127.842754, 2169.335688, 2215.976405],
+    ["Kamera III 3)", 1579.44, 1639.459249, 1671.428704, 1707.364421],
+    ["Kamera im Verbund", 1191.04, 1236.303695, 1260.411617, 1287.510467],
+    ["1. Kameraassistenz", 1162.74, 1206.92628, 1230.461342, 1256.916261],
+    ["2. Kameraassistenz", 885.37, 919.01, 936.930695, 957.074705],
+    ["Schwenker (Operator)", 1191.04, 1236.303695, 1260.411617, 1287.510467],
+    ["Teamassistenz (ENG-Team)", 1074.83, 1115.668508, 1137.424044, 1161.878661],
+    ["Produktionskoordination", 864.32, 897.16, 914.65462, 934.319694],
+    ["Postproduktionskoordination", 1037.77, 1077.206413, 1098.211938, 1121.823495],
+    ["Digital Image Technician (DIT)", 1037.77, 1077.206413, 1098.211938, 1121.823495],
+    ["Data Wrangler", 728.1, 758.1, 772.88295, 789.499933],
+    ["Editor (Schnitt)", 1267.33, 1315.485787, 1341.137759, 1369.972221],
+    ["Schnittassistenz", 827.2, 858.63, 875.373285, 894.193811],
+    ["Tonschnitt", 950.49, 986.613421, 1005.852383, 1027.478209],
+    ["Sound Design", 1267.33, 1315.485787, 1341.137759, 1369.972221],
+    ["Außenrequisite", 1039.19, 1078.674985, 1099.709147, 1123.352894],
+    ["Innenrequisite", 962.78, 999.364743, 1018.852356, 1040.757682],
+    ["Kostümbild", 1366.3, 1418.221819, 1445.877145, 1476.963504],
+    ["Kostümbildassistenz", 947.5, 983.501844, 1002.68013, 1024.237753],
+    ["Garderobe", 855.8, 888.32, 905.64224, 925.113548],
+    ["Chefmaskenbildner:in 5)", 1366.3, 1418.221819, 1445.877145, 1476.963504],
+    ["Maskenbild, Frisur", 1267.33, 1315.485787, 1341.137759, 1369.972221],
+    ["Garderobe-, Maskenbild- u. Requisitehilfe", 638.06, 668.06, 681.08717, 695.730544],
+    ["Originaltonmeister:in I", 1739.55, 1805.652811, 1840.863041, 1880.441596],
+    ["Originaltonmeister:in II", 1409.11, 1462.66036, 1491.182237, 1523.242655],
+    ["Tonassistenz, Videotechnik, Primärtontechnik", 1112.29, 1154.557303, 1177.071171, 1202.378201],
+    ["Filmarchitektur (Szenenbild)", 1425.26, 1479.422507, 1508.271246, 1540.699078],
+    ["Filmarchitektassistenz (Szenenbildassistenz)", 1069.86, 1110.519674, 1132.174807, 1156.516565],
+    ["Bühnenmeister, Oberbeleuchter", 1130.88, 1173.852377, 1196.742498, 1222.472462],
+    ["Bühne, Licht", 855.8, 888.32, 905.64224, 925.113548],
+    ["Produktionsfahrer", 550.16, 580.158336, 591.471424, 604.188060],
+    ["Medienfachkraft 4)", 808.56, 839.29, 855.656155, 874.052762],
+    ["Filmaushilfskraft", 499.99, 518.986101, 529.106329, 540.482115],
+    ["Werkstattprojekt (§ 19 KV)", 564.12, 594.11667, 605.701945, 618.724537],
+    ["Motivaufnahmeleitung", 885.2, 918.83, 936.747185, 956.887249],
+    ["Motivaufnahmeleitung Assistenz", 677.54, 707.541788, 721.338853, 736.847638],
+    ["Setassistenz", 563.58, 593.584637, 605.159537, 618.170467],
+    ["2. Regieassistenz", 708.33, 738.334827, 752.732356, 768.916102],
+    ["Mischtonmeister:in", 1665.89, 1729.191257, 1762.910487, 1800.813062],
+    ["2. Tonassistenz", 769.93, 799.92916, 815.527779, 833.061626],
+    ["Requisitenfahrer:in", 646.74, 676.742558, 689.939038, 704.772727],
+    ["Set Requisite Assistenz", 646.74, 676.742558, 689.939038, 704.772727],
+    ["Set Kostüm Assistenz", 646.74, 676.742558, 689.939038, 704.772727],
+    ["Junior Maskenbild", 646.74, 676.742558, 689.939038, 704.772727],
+    ["Best Boy/Girl", 985.5, 1022.952253, 1042.899822, 1065.322168],
+    ["Jungbeleuchter:in", 646.74, 676.742558, 689.939038, 704.772727],
+    ["1. Kamerabühne", 1016.3, 1054.921854, 1075.49283, 1098.615926],
+    ["2. Kamerabühne", 862.32, 895.08, 912.53406, 932.153542],
+    ["Kamerabühne Helfer:in", 646.74, 676.742558, 689.939038, 704.772727]
   ];
 
   function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
@@ -388,11 +388,24 @@ var GR = (function () {
     "Best Boy/Girl": 1860.57
   };
 
+  /* Offizielle Wochenpauschalgagen ab 1.1.2027 laut WKO-Tabelle, wo sie von der Formel (Wochengage × 1,385 × 1,2881166, gerundet) um einen Cent abweichen. */
+  var OFFIZIELL_PG_2027 = {
+    "Produktionsleitung I 1)": 3712.22,
+    "Continuity/Script (Script Supervisor)": 1709.38,
+    "Produktionskoordination": 1666.86,
+    "Maskenbild, Frisur": 2444.08,
+    "Medienfachkraft 4)": 1559.34,
+    "Motivaufnahmeleitung": 1707.12,
+    "Mischtonmeister:in": 3212.72,
+    "2. Tonassistenz": 1486.21
+  };
+
   /* Mindest-Pauschalgage (inkl. SZ/UEL) für das gewählte Jahr */
   function mindestPauschalgage(posIndex, yearIndex) {
     var minW = POSITIONS[posIndex][1 + yearIndex];
     if (!minW) return 0;
     if (yearIndex === 2 && OFFIZIELL_PG_2026.hasOwnProperty(POSITIONS[posIndex][0])) return OFFIZIELL_PG_2026[POSITIONS[posIndex][0]];
+    if (yearIndex === 3 && OFFIZIELL_PG_2027.hasOwnProperty(POSITIONS[posIndex][0])) return OFFIZIELL_PG_2027[POSITIONS[posIndex][0]];
     return r2(minW * P7 * F);
   }
 
@@ -484,6 +497,11 @@ var GR = (function () {
   var SZ_NETTO = (1 - 0.1707) * 0.94;                               // Sonderzahlung: SV 17,07 %, dann 6 % Lohnsteuer (ohne 620-€-Freibetrag)
   var fmtE = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   function ca(x) { return 'ca. ' + fmtE.format(Math.floor(x / 10) * 10); }   // Schätzung, abgerundet auf volle 10 €
+  function nettoJahrZusatz() {
+    var y = Number($('gr-jahr').value);
+    return y === 3 ? ' Die Steuer- und SV-Werte für 2027 stehen noch nicht endgültig fest; gerechnet wird mit den Werten 2026 (tendenziell etwas vorsichtig).'
+      : y < 2 ? ' Gerechnet wird mit den Steuer- und SV-Werten 2026, nicht mit denen des gewählten Jahres.' : '';
+  }
   var NETTO_ANNAHMEN = 'Das ist eine grobe Schätzung für ein durchgehend beschäftigtes Monat als Angestellte/r 2026, abgerundet auf volle 10 €: Sozialversicherung 18,07 % (in Wien 18,32 %; bei kleinen Einkommen niedriger) und Lohnsteuer nach Tarif 2026 mit Verkehrsabsetzbetrag, '
     + 'ohne Diäten, Pendlerpauschale, Familienbonus, Alleinverdienerabsetzbetrag und Gewerkschaftsbeitrag. '
     + 'Sonderzahlungen sind mit 17,07 % SV und 6 % Lohnsteuer angesetzt, die Urlaubsersatzleistung zu 6/7 wie laufender Bezug und zu 1/7 wie Sonderzahlung. '
@@ -562,7 +580,7 @@ var GR = (function () {
       + '<p class="gr-fussnote" style="margin-top:8px">Laut KV werden Sonderzahlungen und Urlaubsersatzleistung am Ende des Dienstvertrags ausbezahlt (§12 Abs. 3). '
       + 'Nach dem KV-Text wird daher laufend der Betrag ohne SZ/UEL ausbezahlt, sofern nichts anderes vereinbart ist. '
       + 'Gerechnet ist ein durchschnittlicher Monat mit 4,33 Wochen und ohne Feiertage. Überstunden, Zuschläge und Mehrleistungen kommen zusätzlich dazu, soweit sie nicht in der Pauschale enthalten sind.</p>'
-      + '<p class="gr-fussnote" style="margin-top:6px">' + NETTO_ANNAHMEN + '</p>';
+      + '<p class="gr-fussnote" style="margin-top:6px">' + NETTO_ANNAHMEN + nettoJahrZusatz() + '</p>';
     $('gr-monat').innerHTML = h;
   }
 
@@ -615,12 +633,21 @@ var GR = (function () {
   var platzh    = $('gr-placeholder');
 
   // Dropdowns befüllen
-  GR.YEARS.forEach(function (y, i) {
+  for (var yi = GR.YEARS.length - 1; yi >= 0; yi--) {   // neueste Tabelle oben
     var o = document.createElement('option');
-    o.value = i; o.textContent = y;
+    o.value = yi; o.textContent = GR.YEARS[yi];
     selJahr.appendChild(o);
-  });
+  }
   selJahr.value = String(GR.YEARS.length - 1);
+
+  function jahrHinweis() {
+    var y = Number(selJahr.value);
+    $('gr-jahr-hinweis').textContent = y === 3
+      ? 'Tarif ab 1.1.2027: Werte 2026 + 2,15 % (18-Monats-Abschluss). Gilt erst nach Unterzeichnung und Veröffentlichung des KV durch die Kollektivvertragspartner; der KV-Text ab 2027 liegt noch nicht vor, die §-Verweise beziehen sich auf den KV ab 1.7.2026.'
+      : y === 2 ? 'Tarif ab 1.7.2026 (aktuell gültig bis 31.12.2026).'
+      : 'Älterer Tarif, nur zum Vergleich.';
+  }
+  jahrHinweis();
 
   GR.POSITIONS.forEach(function (p, i) {
     var o = document.createElement('option');
@@ -666,6 +693,7 @@ var GR = (function () {
   });
 
   selJahr.addEventListener('change', function () {
+    jahrHinweis();
     // Wenn Feld leer oder noch auf dem alten Minimum: neu vorschlagen
     var mp = getMinPauschalgage();
     if (mp > 0 && selPos.value !== '') {
