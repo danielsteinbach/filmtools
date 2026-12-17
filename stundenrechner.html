@@ -652,7 +652,9 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
   if(pi>=0&&GR.mindestStundenlohn(pi,yi)>0){std=GR.mindestStundenlohn(pi,yi);tg=GR.mindestTagesgage(pi,yi,tgDiv());}
   else{std=GR.stundenlohnVon(pg);tg=GR.tagesgageVon(pg,tgDiv());}
   var vstd=GR.stundenlohnVon(pg);
-  var thr=(wmod===6)?10:(typ0==='samstag'?10:12);
+  var tm=tagesModus();
+  var stdU=tg/8; // Tages-Modus: Stundenlohn für Überstunden = 1/8 der Tagesgage (§9 Abs.5)
+  var thr=tm?8:((wmod===6)?10:(typ0==='samstag'?10:12));
   var fh=Math.max(0,nH-thr);
   var s=[],warns=[];
 
@@ -753,7 +755,7 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
 
   // 3. Samstag — NUR within-limit (OL-Sa geht in Faktor ein, kein double-count)
   if(saFrom2!==null&&saFrom2<bb){
-    var saRegEnd=fh>0.01?Math.min(bb,olStart):bb;
+    var saRegEnd=(fh>0.01&&!tm)?Math.min(bb,olStart):bb;
     var saFrom3=Math.max(vv,saFrom2);
     if(saFrom3<saRegEnd){
       var saGross=saRegEnd-saFrom3,saPause=0;
@@ -784,7 +786,21 @@ function daySurcharges(ds,v,b,pm,pauseVon,pg,pi,yi,basis,wmod,faktor,bezPauseErh
   //   Kein double-count: OL-Zuschläge werden nicht separat nochmals ausgewiesen.
   //
   //   Entgelt OL = regulärer_Gesamtstundenwert × Faktor (kein KV-Zuschlag)
-  if(fh>0.01){
+  if(tm&&fh>0.01){
+    // TAGES-MODUS: Tagesgage deckt nur 8 h. Ab der 9. Stunde: Stundenlohn (Tagesgage/8) + Zuschlag
+    // §9 Abs.4: erste 2 ÜSt 50 %, danach 100 %; ÜSt in der Nacht 100 %. Sa-Zuschlag (§10 Abs.1) ist oben bereits additiv gerechnet.
+    var remM=Math.round(fh*60),cntM=0,m50=0,m100=0;
+    for(var mm=olStart;mm<bb&&cntM<remM;mm++){
+      if(pvMin!==null&&pm0>0&&mm>=pvMin&&mm<pvMin+pm0)continue;
+      var isN=(overlapMin(mm,mm+1,EARLY_INTVS)+overlapMin(mm,mm+1,LATE_INTVS))>0;
+      if(isN||cntM>=120)m100++;else m50++;
+      cntM++;
+    }
+    s.push({l:'\u00dcberstunden '+Math.round(fh*10)/10+'h Grundlohn (Tagesgage \u00f7 8, \u00a79 Abs.5)',b:GR.r2(fh*stdU),typ:'ust'});
+    if(m50>0)s.push({l:'\u00dcSt-Zuschlag 50% '+Math.round(m50/6)/10+'h (\u00a79 Abs.4)',b:GR.r2(m50/60*stdU*0.5),typ:'ust'});
+    if(m100>0)s.push({l:'\u00dcSt-Zuschlag 100% '+Math.round(m100/6)/10+'h (\u00a79 Abs.4, ab 3. \u00dcSt bzw. Nacht)',b:GR.r2(m100/60*stdU),typ:'ust'});
+  }
+  if(fh>0.01&&!tm){
     // Schritt 1: Basis + 100%-ÜSt für alle OL-Stunden
     var olRegVal=fh*std*2;  // std × (1 + 100%-ÜSt)
 
@@ -841,6 +857,8 @@ var KEY='gr-stunden-v1';
 function vertragsTage(){var a=state.meta.startDatum,b=state.meta.endDatum;if(!a||!b)return 0;var d1=new Date(a+'T12:00:00'),d2=new Date(b+'T12:00:00');if(isNaN(d1)||isNaN(d2)||d2<d1)return 0;return Math.round((d2-d1)/86400000)+1;}
 /* §8 Abs. 3a: Tagesgage = 1/4 der Wochengage bei einem einzelnen Tag, sonst 1/5 */
 function tgDiv(){return vertragsTage()===1?4:5;}
+/* Tages-Modus: Vertrag unter einer Woche (< 5 Kalendertage) – keine §7-Pauschale, Basis Tagesgage, Überstunden gesondert (§9) */
+function tagesModus(){var v=vertragsTage();return v>=1&&v<5;}
 function yIdx(v){var n=parseInt(v,10);return(isNaN(n)||n<0||n>=GR.YEARS.length)?2:n;}
 /* Gagentabelle nach Datum: 0 ab 1.1.2024, 1 ab 1.1.2025, 2 ab 1.7.2026, 3 ab 1.1.2027 */
 function yIdxFor(ds){if(!ds)return null;return ds>='2027-01-01'?3:ds>='2026-07-01'?2:ds>='2025-01-01'?1:0;}
@@ -910,7 +928,8 @@ function isPartial(wk,s,e,wmod){
 function calcWeek(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst){
   var active=days.filter(function(d){return d.inRange});
   var teilDiv=(wst.teilwocheArt==='sechstel')?6:(wst.teilwocheArt==='fuenftel')?5:wmod;
-  var wochenbasis=partial?GR.r2(active.length*pg/teilDiv):pg;
+  var tm=tagesModus();
+  var wochenbasis=tm?GR.r2(active.length*pg/GR.P7/tgDiv()):(partial?GR.r2(active.length*pg/teilDiv):pg);
   var surchargeTotal=0,nettoTotal=0,faktorTotal=0,deckbar=0;
   var bezPauseFaellig=0,bezPauseNichtErhalten=0,bezPauseAutoCount=0,ausserhalbTage=0,drinnenTage=0;
   var dayWarns={}; // ds → [warns]
@@ -949,7 +968,7 @@ function calcWeek(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst){
   // Deckungsprüfung (pro Woche): Überzahlung = vereinbarte Pauschalgage ohne SZ/UEL − Mindestpauschalgage ohne SZ/UEL
   var minPG=(pi>=0)?GR.mindestPauschalgage(pi,yi):0;
   var dk={verfuegbar:minPG>0,aktiv:false,ue:0,deckbar:GR.r2(deckbar),gedeckt:0,rest:GR.r2(deckbar)};
-  if(minPG>0){
+  if(minPG>0&&!tm){
     var ueVoll=Math.max(0,(pg-minPG)/GR.F);
     dk.ue=GR.r2(ueVoll*(partial&&pg>0?wochenbasis/pg:1));
     dk.aktiv=!!state.meta.deckung;
@@ -959,7 +978,7 @@ function calcWeek(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst){
   surchargeTotal=GR.r2(surchargeTotal-dk.gedeckt);
   return{wochenbasis,surchargeTotal,surchargeBrutto,dk,total:GR.r2(wochenbasis+surchargeTotal),
          nettoTotal,faktorTotal,bezPauseFaellig,bezPauseNichtErhalten,bezPauseAutoCount,
-         ausserhalbTage,drinnenTage,activeDays:active.length,partial,
+         ausserhalbTage,drinnenTage,activeDays:active.length,partial,tages:tm,
          warn60h,ruheWarn,dayWarns};
 }
 
@@ -985,7 +1004,7 @@ function renderAll(){
   if(kh){
     if(vt>=1&&vt<5){
       kh.style.display='';
-      kh.innerHTML='<b>Vertrag unter einer Woche ('+vt+(vt===1?' Tag':' Tage')+'):</b> Die \u00a77-Wochenpauschale gilt nach \u00a77 Abs. 1 nur f\u00fcr Vertr\u00e4ge ab einer Woche. Bei k\u00fcrzeren Vertr\u00e4gen gilt die Tagesgage nach \u00a78 Abs. 3a ('+(vt===1?'1/4 bei einem einzelnen Tag':'1/5 bei mehreren Tagen unter einer Woche')+' der Wochengage, Basis 8 Stunden); \u00dcberstunden werden gesondert nach \u00a79 verrechnet. Diese Liste rechnet die Basis weiterhin als Teilwoche aus der Pauschale und die Zuschl\u00e4ge \u00a710/\u00a711 mit der Tagesgage '+(vt===1?'1/4':'1/5')+'. Die Tagesgage mit Arbeitsdauer steht im Gagenrechner (Spalte \u201eTag '+(vt===1?'1/4':'1/5')+'\u201c), bitte dort gegenrechnen.';
+      kh.innerHTML='<b>Vertrag unter einer Woche ('+vt+(vt===1?' Tag':' Tage')+') \u2013 Tages-Modus:</b> Die \u00a77-Wochenpauschale gilt nach \u00a77 Abs. 1 nur f\u00fcr Vertr\u00e4ge ab einer Woche. Die Liste rechnet deshalb pro Tag die Tagesgage nach \u00a78 Abs. 3a ('+(vt===1?'1/4 bei einem einzelnen Tag':'1/5 bei mehreren Tagen unter einer Woche')+' der Wochengage, inkl. SZ/UEL, Basis 8 Stunden). Ab der 9. Stunde gelten \u00dcberstunden nach \u00a79: Stundenlohn = 1/8 der Tagesgage (\u00a79 Abs. 5), die ersten 2 \u00dcSt +50 %, danach +100 %, in der Nacht +100 %. Auslegung: Der KV sagt nicht ausdr\u00fccklich, dass beim Einzeltag (Tagesgage 1/4) 1/8 der Tagesgage gilt; es ist die wortgetreue Anwendung von \u00a79 Abs. 5 (beim 1/5-Tag ergibt sich dasselbe wie 1/40 der Wochengage). Die \u201e\u00dcberzahlung deckt Zuschl\u00e4ge\u201c-Funktion und der Faktor werden in diesem Modus nicht angewendet. Zuschl\u00e4ge f\u00fcr Nacht (Normalarbeitszeit), Samstag und Sonn-/Feiertag wie \u00fcblich (\u00a710, \u00a711).';
     } else {kh.style.display='none';kh.innerHTML='';}
   }
   var wks=weeksFor(s,e);
@@ -1075,7 +1094,12 @@ function weekHTML(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst,wr,ruheVerletzt
   '</select>';
 
   var teilBar='';
-  if(partial){
+  if(wr.tages){
+    teilBar='<div class="teilwoche-bar">'+
+      '<span>Tagesgagen \u2013 '+wr.activeDays+' Tag'+(wr.activeDays!==1?'e':'')+' \u00d7 Tagesgage 1/'+tgDiv()+' der Wochengage (inkl. SZ/UEL), \u00dcberstunden gesondert</span>'+
+      '<span><strong>'+fe(wr.wochenbasis)+'</strong></span>'+
+    '</div>';
+  } else if(partial){
     var teilD=wmod===6?6:5;
     teilBar='<div class="teilwoche-bar">'+
       '<span>Teilwoche – '+wr.activeDays+' Projektkalendertag'+(wr.activeDays!==1?'e':'')+
@@ -1265,7 +1289,7 @@ function weekHTML(wk,days,pg,wmod,faktor,basis,pi,yi,partial,wst,wr,ruheVerletzt
   '<tbody>'+rows+'</tbody>'+
   '<tfoot><tr class="woche-total-row">'+
     '<td colspan="6">'+
-      (partial?'Teilwoche '+wr.activeDays+' Kt. × 1/'+(wst.teilwocheArt==='sechstel'?6:5):'Wochenpauschalgage')+
+      (wr.tages?'Tagesgagen '+wr.activeDays+' Tg. × 1/'+tgDiv()+' (inkl. SZ/UEL)':(partial?'Teilwoche '+wr.activeDays+' Kt. × 1/'+(wst.teilwocheArt==='sechstel'?6:5):'Wochenpauschalgage'))+
       ' + Zuschläge'+
     '</td>'+
     '<td class="zahl">'+fh(wr.nettoTotal)+'</td>'+
@@ -1360,7 +1384,7 @@ function renderGesamt(rows,gtotal,totAusserh,totDrinnen,totBPF,totBPN,diaet){
     var kwN=r.wk.split('-W')[1];
     var mon=mondayOf(r.wk);
     var l='KW '+kwN+' ('+dShort(ymd(mon))+')';
-    var basis=r.wr.partial?fe(r.wr.wochenbasis)+' (TW)':fe(r.wr.wochenbasis);
+    var basis=r.wr.tages?fe(r.wr.wochenbasis)+' (TG)':(r.wr.partial?fe(r.wr.wochenbasis)+' (TW)':fe(r.wr.wochenbasis));
     var z=r.wr.surchargeTotal>0?'+ '+fe(r.wr.surchargeTotal):'';
     if(r.wr.dk&&r.wr.dk.gedeckt>0)z+=' <small>(brutto '+fe(r.wr.surchargeBrutto)+', gedeckt durch Überzahlung '+fe(r.wr.dk.gedeckt)+')</small>';
     return'<tr><td>'+l+'</td><td>'+basis+'</td><td>'+z+'</td><td><strong>'+fe(r.wr.total)+'</strong></td></tr>';
