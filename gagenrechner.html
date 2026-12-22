@@ -139,7 +139,7 @@
     <div class="gr-status" id="w-status" role="status" aria-live="polite" style="margin-top:18px"></div>
 
     <h2>Übersicht</h2>
-    <p class="gr-fussnote" style="margin-bottom:4px">Alle Beträge in Euro. Ausführliche Aufstellung je Gageart weiter unten.</p>
+    <p class="gr-fussnote" style="margin-bottom:4px">Alle Beträge in Euro. Ausführliche Aufstellung je Gagenart weiter unten.</p>
     <div id="gr-uebersicht"></div>
 
     <h2>Bestandteile deiner Wochenpauschalgage</h2>
@@ -201,7 +201,7 @@
       <div>
         <span class="gr-label">50 % Überstundenzuschlag</span>
         <div class="gr-wert" id="w-z50">&ndash;</div>
-        <p class="gr-fussnote">Erste 2 Stunden nach der täglichen Normalarbeitszeit (§9 Abs. 4)</p>
+        <p class="gr-fussnote">Die ersten 2 Stunden nach der täglichen Normalarbeitszeit (§9 Abs. 4)</p>
       </div>
       <div>
         <span class="gr-label">100 % Überstundenzuschlag</span>
@@ -570,10 +570,10 @@ var GR = (function () {
     t += row('Gage inkl. SZ/UEL', 'nach § 7 KV, Basis 60-Stunden-Woche', function (w) { return w.inkl; });
     t += row('KV-Mindestgage', 'Tag = 1/4 bzw. 1/5 der Mindest-Wochengage, exkl. SZ/UEL', function (w) { return w.mind ? w.min : 'frei'; });
     t += row('Stundenlohn', 'für Überstunden (§9 Abs. 5): Woche, 1/5: Wochengage ÷ 40; 1/4: Tagesgage ÷ 8', function (w) { return w.stdOT; }, 'ov-trenn');
-    t += row('Überstunde 50&nbsp;%', 'je Std., erste 2 Std. nach der Normalarbeitszeit (§9 Abs. 4)', function (w) { return w.ue50; });
-    t += row('Überstunde 100&nbsp;%', 'je Std., ab der 3. Std. nach der Normalarbeitszeit (§9 Abs. 4)', function (w) { return w.ue100; });
-    t += row('Nacht 50&nbsp;%', 'je Std. Normalarbeitszeit 22–6 Uhr (§11 Abs. 2); nachts Überstunden 100 %', function (w) { return w.nacht; });
-    t += row('Samstag 100&nbsp;%', 'je Std. erst ab der 5. Std., jedenfalls ab 15 Uhr (§10 Abs. 1)', function (w) { return w.sa; });
+    t += row('Überstunde 50&nbsp;%', 'pro Std., erste 2 Std. nach der Normalarbeitszeit (§9 Abs. 4)', function (w) { return w.ue50; });
+    t += row('Überstunde 100&nbsp;%', 'pro Std., ab der 3. Std. nach der Normalarbeitszeit (§9 Abs. 4)', function (w) { return w.ue100; });
+    t += row('Nacht 50&nbsp;%', 'pro Std. Normalarbeitszeit 22–6 Uhr (§11 Abs. 2); nachts Überstunden 100 %', function (w) { return w.nacht; });
+    t += row('Samstag 100&nbsp;%', 'pro Std. erst ab der 5. Std., jedenfalls ab 15 Uhr (§10 Abs. 1)', function (w) { return w.sa; });
     t += row('Sonn-/Feiertag 100&nbsp;%', 'pro Tag 100 % der Tagesgage (§10 Abs. 2) + bezahlter Ersatzruhetag', function (w) { return w.ft; });
     t += row('Verschiebung 25&nbsp;%', 'pro Tag, verschobene Arbeitswoche: 25 % der Tagesgage (§10 Abs. 5)', function (w) { return w.saso; });
     t += '</tbody></table>';
@@ -581,7 +581,7 @@ var GR = (function () {
   }
 
   function nachtHinweis(w) {
-    return w.mind ? '<p class="gr-fussnote" style="margin-top:8px">Hinweis: Der 50-%-Nachtzuschlag kann um wenige Cent vom 50-%-Überstundenzuschlag abweichen. '
+    return w.mind ? '<p class="gr-fussnote" style="margin-top:8px">Hinweis: Der 50&nbsp;% Nachtzuschlag kann um wenige Cent vom 50&nbsp;% Überstundenzuschlag abweichen. '
       + 'Der Nachtzuschlag wird nach §11 Abs. 6 vom Stundenlohn des Mindestgagentarifs gerechnet (Mindestgagentarif × 4,33 ÷ 173), '
       + 'die Überstunde nach §9 Abs. 5 von der vereinbarten Gage (Wochengage ÷ 40 bzw. Tagesgage ÷ 8).</p>' : '';
   }
@@ -621,7 +621,7 @@ var GR = (function () {
     h += '<h2>Grundgagen (' + kurz + ')</h2><p class="gr-fussnote rot">Die Grundgagen dienen zur Berechnung der Zuschläge, nicht als tatsächliche Auszahlung.</p><div class="gr-grid">'
       + box('Grund-Stundengage', '', fmt(w.stdOT), 'Tagesgage ÷ 8 (§9 Abs. 5, Tagesvertrag)') + '</div>';
     h += '<h2>Zuschläge (' + kurz + ')</h2><div class="gr-grid">'
-      + box('50 % Überstundenzuschlag', '', fmt(w.ue50), 'Erste 2 Stunden nach der täglichen Normalarbeitszeit (§9 Abs. 4)')
+      + box('50 % Überstundenzuschlag', '', fmt(w.ue50), 'Die ersten 2 Stunden nach der täglichen Normalarbeitszeit (§9 Abs. 4)')
       + box('100 % Überstundenzuschlag', '', fmt(w.ue100), 'Ab der 3. Überstunde (§9 Abs. 4)')
       + box('50 % Nachtarbeitszuschlag (Normalarbeitszeit)', '', fmt(w.nacht), '§11 Abs. 2, 22–6 Uhr' + (w.mind ? ' — Basis: Mindestgagentarif × 4,33 ÷ 173 (§11 Abs. 6)' : ''))
       + box('100 % Samstagsarbeit (ab 5 h / ab 15 Uhr)', '', fmt(w.sa), '§10 Abs. 1' + (w.mind ? ' — Basis: Mindestgagentarif × 4,33 ÷ 173 (§10 Abs. 6)' : ''))
@@ -630,7 +630,7 @@ var GR = (function () {
     h += '<h2>Tagesgage nach Arbeitsdauer (' + kurz + ')</h2>'
       + '<p class="gr-fussnote" style="margin-bottom:6px">'
       + (k === 4 ? 'Gilt für einen einzelnen Arbeitstag (§8 Abs. 3a). ' : 'Gilt, wenn du für mehr als einen Tag, aber weniger als 5 Tage engagiert bist (§8 Abs. 3a). Die Beträge gelten je Arbeitstag. ')
-      + 'Die Tabelle zeigt, was für einen Arbeitstag je nach Länge zu bezahlen ist: '
+      + 'Die Tabelle zeigt, wieviel für einen Arbeitstag je nach Länge zu bezahlen ist: '
       + '<strong>8 Stunden</strong> = Tagesgage; '
       + '<strong>10 Stunden</strong> = Tagesgage + 2 Überstunden mit 50 % Zuschlag; '
       + '<strong>12 Stunden</strong> = Tagesgage + 2 Überstunden mit 50 % Zuschlag + 2 Überstunden mit 100 % Zuschlag (Stundenlohn = Tagesgage ÷ 8, §9 Abs. 5). '
@@ -780,12 +780,12 @@ var GR = (function () {
       : 'Berufsgruppe ohne Mindestgagentarif: vereinbarte Wochengrundgage ÷ 40';
     $('fn-nacht50').textContent = '§11 Abs. 2: 50 % des Stundenlohns für Nachtstunden (22–6 Uhr) in der NAZ — ' + bT;
     $('fn-ust-nacht').innerHTML = nachtHinweis({ mind: basis === 'mindest' });
-    $('fn-sa100').textContent   = '§10 Abs. 1: 100 % des Stundenlohns ab der 5. Sa-Stunde / ab 15:00 — ' + bT;
+    $('fn-sa100').textContent   = '§10 Abs. 1: 100 % des Stundenlohns ab der 5. Sa-Stunde / ab 15:00 Uhr — ' + bT;
     var bTag = basis === 'mindest'
       ? 'Tagesgage = Mindest-Wochengage ÷ 5 (Abs. 6 regelt nur den Stundenlohn; die Tagesbasis ist eine Auslegung)'
       : 'Tagesgage = vereinbarte Wochengrundgage ÷ 5 (kein Mindestgagentarif)';
-    $('fn-saso').textContent    = '§10 Abs. 5: 25 % der Tagesgage (Sa/So bei verschobener Arbeitswoche) — ' + bTag;
-    $('fn-ft').textContent      = '§10 Abs. 2: 100 % der Tagesgage (Sonn-/Feiertag; Sonntagszuschlag nur ohne Verschiebung) — ' + bTag;
+    $('fn-saso').textContent    = '§10 Abs. 5: 25 % der Tagesgage (Sa/So bei verschobener Arbeitswoche): ' + bTag;
+    $('fn-ft').textContent      = '§10 Abs. 2: 100 % der Tagesgage (Sonn-/Feiertag; Sonntagszuschlag nur ohne Verschiebung): ' + bTag;
 
     // Mindestgagen-Check & Status
     $('w-min').textContent = minW === 0 ? 'freie Vereinbarung' : fmt(minW);
